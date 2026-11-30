@@ -5119,7 +5119,44 @@ const PROCESS_PHASES: { name: string; tone: string; steps: { t: string; n?: stri
   },
 ];
 
+type ProcessStep = { g: number; short: string; t: string; what: string; items?: string[]; who?: string[]; ai?: boolean };
+const PROCESS_GROUPS = [
+  { name: "Research", from: 0, to: 2, c: "#06b6d4" },
+  { name: "Concept", from: 3, to: 6, c: "#f59e0b" },
+  { name: "Design", from: 7, to: 8, c: "#ec4899" },
+  { name: "Test and ship", from: 9, to: 11, c: "#f97316" },
+];
+const PROCESS_STEPS: ProcessStep[] = [
+  { g: 0, short: "Requirements", t: "Requirement gathering", what: "Collect everything that is asked and everything that is broken before drawing a single screen.", items: ["PRD", "Bugs and CRs", "User feedback, think-aloud", "Initiatives"] },
+  { g: 0, short: "Understanding", t: "Understanding", what: "Keep asking until the problem is clear from the business, the build and the user side.", items: ["Q&A with PM and Dev", "User interviews"], who: ["PM", "Dev"] },
+  { g: 0, short: "Research", t: "Research", what: "See what others have solved and where the gaps are, then decide what is worth borrowing.", items: ["Competitive analysis", "AI-assisted synthesis"], ai: true },
+  { g: 1, short: "Persona", t: "Persona", what: "Turn research into the real people the design is for, with their goals and pains.", who: ["PM"] },
+  { g: 1, short: "Problem", t: "Problem statement", what: "Write the problem in one clear sentence so every later decision can be checked against it." },
+  { g: 1, short: "Priorities", t: "Prioritization", what: "Decide what matters first, and what can wait, together with product.", who: ["PM"] },
+  { g: 1, short: "Flows", t: "User and task flow", what: "Map the path from the first tap to the finished task, and cut every step that does not earn its place.", who: ["PM", "Dev"] },
+  { g: 2, short: "Wireframes", t: "Wireframing", what: "Sketch structure and hierarchy in low fidelity, so feedback is about the idea and not the colours.", who: ["PM", "Dev"] },
+  { g: 2, short: "Prototype", t: "Prototyping", what: "Build something tappable and review it with product and engineering before any user sees it.", items: ["Review with PM and Dev", "Heuristic evaluation, manual and AI"], who: ["PM", "Dev"], ai: true },
+  { g: 3, short: "Testing", t: "User testing", what: "Put the prototype in front of real users. What they do beats what anyone on the team believes.", items: ["Includes A/B testing"] },
+  { g: 3, short: "Deliver", t: "Deliver", what: "Hand over clean, annotated designs and stay close while engineering builds them." },
+  { g: 3, short: "Post-launch", t: "Post-launch testing", what: "Check how it behaves in the real world, and feed what I learn into the next round." },
+];
+
 function HowIWork() {
+  const [ref, seen] = useInView<HTMLDivElement>(0.3);
+  const [sel, setSel] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const N = PROCESS_STEPS.length;
+  useEffect(() => {
+    if (!seen || !auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setSel((n) => (n + 1) % N), 2800);
+    return () => window.clearInterval(id);
+  }, [seen, auto, N]);
+  const pick = (i: number) => {
+    setAuto(false);
+    setSel(i);
+  };
+  const cur = PROCESS_STEPS[sel];
+  const grp = PROCESS_GROUPS[cur.g];
   return (
     <section aria-labelledby="how-i-work" className="py-16 sm:py-24">
       <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#a3a3a3]">How I work</p>
@@ -5132,7 +5169,8 @@ function HowIWork() {
       <p className="mt-3 max-w-[40rem] text-[15px] leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
         The same loop on every project: understand first, check with product and engineering at each step, test with real users, and let what I learn feed the next round.
       </p>
-      <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+      <ol className="mt-10 grid gap-4 sm:grid-cols-2 md:hidden">
         {PROCESS_PHASES.map((ph, i) => (
           <li key={ph.name} className={`rounded-2xl border p-5 ${ph.tone}`}>
             <div className="flex items-center gap-2.5">
@@ -5159,6 +5197,128 @@ function HowIWork() {
           </li>
         ))}
       </ol>
+
+      <div
+        ref={ref}
+        className="mt-10 hidden overflow-hidden rounded-[32px] border border-border bg-white shadow-[0_30px_60px_-40px_rgba(20,30,60,0.35)] dark:bg-card md:block"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-border px-6 py-5">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#2563eb]">
+              <span className="h-3.5 w-3.5 rounded-full bg-white" />
+            </span>
+            <p className="text-[19px] font-semibold tracking-tight text-foreground">My design process</p>
+          </div>
+          <span className="rounded-md bg-[#fff4d6] px-2.5 py-1.5 text-[13px] font-medium tabular-nums text-[#b7791f]">
+            Step {sel + 1} of {N}
+          </span>
+        </div>
+
+        <div className="px-6 pt-5">
+          <div className="grid grid-cols-12 gap-x-1.5">
+            {PROCESS_GROUPS.map((g, gi) => (
+              <div key={g.name} style={{ gridColumn: `${g.from + 1} / span ${g.to - g.from + 1}` }} className="min-w-0">
+                <p
+                  className={`truncate text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors ${cur.g === gi ? "text-foreground" : "text-muted-foreground/70"}`}
+                >
+                  {g.name}
+                </p>
+                <div className="mt-2 h-1 rounded-full transition-opacity duration-300" style={{ background: g.c, opacity: cur.g === gi ? 1 : 0.28 }} />
+              </div>
+            ))}
+          </div>
+
+          <div className="relative mt-5">
+            <div className="absolute left-[4.1667%] right-[4.1667%] top-5 h-[3px] rounded-full bg-border" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-[#2563eb] transition-[width] duration-500 ease-out"
+                style={{ width: `${(sel / (N - 1)) * 100}%` }}
+              />
+            </div>
+            <div className="relative grid grid-cols-12">
+              {PROCESS_STEPS.map((st, i) => {
+                const on = i === sel;
+                const done = i < sel;
+                return (
+                  <button
+                    key={st.t}
+                    type="button"
+                    onMouseEnter={() => pick(i)}
+                    onFocus={() => pick(i)}
+                    onClick={() => pick(i)}
+                    aria-current={on ? "step" : undefined}
+                    className="group flex min-w-0 flex-col items-center gap-2 outline-none"
+                  >
+                    <span
+                      className={`relative grid h-10 w-10 place-items-center rounded-full border-2 text-[13px] font-semibold tabular-nums transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-[#60a5fa] ${
+                        on
+                          ? "scale-110 border-[#2563eb] bg-[#2563eb] text-white shadow-[0_8px_18px_-6px_#2563eb]"
+                          : done
+                            ? "border-[#2563eb] bg-white text-[#2563eb] dark:bg-card"
+                            : "border-border bg-white text-muted-foreground dark:bg-card"
+                      }`}
+                    >
+                      {i + 1}
+                      {st.ai && (
+                        <span className="absolute -right-2 -top-2 rounded-full bg-[#0f766e] px-1.5 py-px text-[9px] font-bold leading-4 text-white">AI</span>
+                      )}
+                    </span>
+                    <span className={`w-full truncate px-0.5 text-center text-[11.5px] transition-colors ${on ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
+                      {st.short}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-8 border-t border-border bg-[#f8fafc] px-6 py-7 dark:bg-white/[0.03] lg:grid-cols-[1.2fr_1fr]">
+          <div key={sel} style={{ animation: "heroIn .45s cubic-bezier(.2,.7,.2,1)" }}>
+            <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-semibold text-white" style={{ background: grp.c }}>
+              {grp.name}
+            </span>
+            <h3 className="mt-3 text-[26px] font-medium leading-tight tracking-[-0.02em] text-foreground">{cur.t}</h3>
+            <p className="mt-2 max-w-[34rem] text-[15px] leading-relaxed text-muted-foreground">{cur.what}</p>
+          </div>
+          <div key={`d${sel}`} className="space-y-4" style={{ animation: "heroIn .45s cubic-bezier(.2,.7,.2,1)" }}>
+            {cur.items && (
+              <div>
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">Includes</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {cur.items.map((it) => (
+                    <li key={it} className="rounded-full border border-border bg-white px-3 py-1.5 text-[13px] text-foreground dark:bg-card">
+                      {it}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {cur.who && (
+              <div>
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">Checked with</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {cur.who.map((w) => (
+                    <li key={w} className="rounded-full bg-[#e8f0ff] px-3 py-1.5 text-[13px] font-medium text-[#1d4ed8] dark:bg-[#2563eb]/20 dark:text-[#93c5fd]">
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {cur.ai && (
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
+                <span className="mr-1.5 rounded-full bg-[#0f766e] px-1.5 py-0.5 text-[10px] font-bold text-white">AI</span>
+                Used to speed this step up. I review every output before it shapes a decision.
+              </p>
+            )}
+            {!cur.items && !cur.who && !cur.ai && (
+              <p className="text-[13px] leading-relaxed text-muted-foreground">Step {sel + 1} of {N}. Hover or tap any step above to see how it works.</p>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5 dark:border-teal-900 dark:bg-teal-950/30">
           <h3 className="text-[15px] font-medium text-[#262626] dark:text-[#f5f5f5]">AI in the loop</h3>
