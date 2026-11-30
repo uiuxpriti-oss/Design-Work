@@ -56,10 +56,10 @@ export const projects: Project[] = [
     likes: 41,
     image: "projects/askme.jpg",
     gradient: "from-blue-300 via-indigo-200 to-slate-200",
-    measures: ["Guided AI first flow", "Bring your own data", "2× faster insights"],
+    measures: ["0→1 shipped", "Bring your own data", "2× faster insights"],
     headline:
       "Rebuilding Lumenore's AI analytics into a guided, data first flow that reaches insight 2× faster.",
-    tag: "AI · In progress",
+    tag: "AI · 0→1 shipped",
   },
   {
     id: "project-tabnet-security",
@@ -86,6 +86,19 @@ export const projects: Project[] = [
     headline:
       "Designing a launch page for a short film platform in 24 hours, and making the wait feel like the event.",
     tag: "Event Landing · 24h",
+  },
+  {
+    id: "project-avoda",
+    title: "Avoda",
+    description: "A hiring app that helps healthcare workers show their skills and get hired fast.",
+    href: "https://uiuxpriti.com/projects/avoda",
+    likes: 24,
+    image: "projects/avoda-cover.jpg",
+    gradient: "from-emerald-200 via-green-100 to-pink-100",
+    measures: ["Profile completion up", "Onboarding under 5 minutes", "More employer contacts"],
+    headline:
+      "A hiring app for healthcare workers, built around trust you can scan in seconds.",
+    tag: "Mobile App",
   },
   {
     id: "project-baladi-express",
@@ -775,6 +788,14 @@ export const caseStudies: Record<string, CaseStudy> = {
         { title: "Scannable profile", text: "Role, ‘why hire me’, speciality chips, and ratings in one view." },
         { title: "Multi source trust", text: "Ratings aggregated across platforms, not a single number." },
         { title: "5-minute onboarding", text: "Progressive steps; verification comes last, not first." },
+      ],
+    },
+    gallery: {
+      title: "The match flow",
+      text: "Swipe through candidates, see why to hire them at a glance, and move from a like to a scheduled interview in a few taps.",
+      shots: [
+        { src: "projects/avoda-screens.jpg", caption: "Candidate card, swipe, and the it's-a-match moment" },
+        { src: "projects/avoda-cover.jpg", caption: "Employer dashboard and the worker welcome screen" },
       ],
     },
     outcomes: {
@@ -1808,6 +1829,8 @@ export const links = {
   cal: "https://cal.com/design-uiuxpriti-jim9zm/",
   email: "mailto:uiuxpriti@gmail.com",
   emailAddress: "uiuxpriti@gmail.com",
+  /** Paste a Calendly / Cal.com link here. Until it is set, "Book a 15-min call" opens an email draft instead. */
+  bookingUrl: "",
   linkedin: "https://www.linkedin.com/in/priti-jani14/",
   behance: "https://www.behance.net/pritijani",
   github: "https://github.com/uiuxpriti-oss",

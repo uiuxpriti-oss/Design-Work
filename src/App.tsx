@@ -10,6 +10,7 @@ import Lenis from "lenis";
 import Matter from "matter-js";
 import {
   ArrowUpRight,
+  CalendarCheck,
   Wifi,
   ArrowRight,
   ArrowLeft,
@@ -878,6 +879,14 @@ function Hero({ ready }: { ready: boolean }) {
             </button>
             <a href={links.cv} target="_blank" rel="noreferrer" className={btn}>
               Resume <span className={chip}><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+            </a>
+            <a
+              href={links.bookingUrl || `mailto:${links.emailAddress}?subject=15-min%20call&body=Hi%20Priti%2C%20I%27d%20like%20to%20book%20a%2015-minute%20call.`}
+              target={links.bookingUrl ? "_blank" : undefined}
+              rel="noreferrer"
+              className={btn}
+            >
+              Book a 15-min call <span className={chip}><CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" /></span>
             </a>
           </div>
           {status}
@@ -5071,6 +5080,103 @@ function HomeManifesto() {
   );
 }
 
+const PROCESS_PHASES: { name: string; tone: string; steps: { t: string; n?: string; items?: string[] }[] }[] = [
+  {
+    name: "Research",
+    tone: "bg-cyan-50 border-cyan-200 dark:bg-cyan-950/30 dark:border-cyan-900",
+    steps: [
+      { t: "Requirement gathering", items: ["PRD", "Bugs and CRs", "User feedback, think-aloud", "Initiatives"] },
+      { t: "Understanding", items: ["Q&A with PM and Dev", "User interviews"] },
+      { t: "Research", items: ["Competitive analysis", "AI-assisted synthesis"] },
+    ],
+  },
+  {
+    name: "Concept",
+    tone: "bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900",
+    steps: [
+      { t: "Persona", n: "Checked with PM" },
+      { t: "Problem statement" },
+      { t: "Prioritization", n: "Checked with PM" },
+      { t: "User and task flow", n: "Checked with PM and Dev" },
+    ],
+  },
+  {
+    name: "Design",
+    tone: "bg-pink-50 border-pink-200 dark:bg-pink-950/30 dark:border-pink-900",
+    steps: [
+      { t: "Wireframing", n: "Checked with PM and Dev" },
+      { t: "Prototyping", items: ["Review with PM and Dev", "Heuristic evaluation, manual and AI"] },
+    ],
+  },
+  {
+    name: "Test and ship",
+    tone: "bg-orange-50 border-orange-200 dark:bg-orange-950/30 dark:border-orange-900",
+    steps: [
+      { t: "User testing", items: ["Includes A/B testing"] },
+      { t: "Deliver" },
+      { t: "Post-launch testing", n: "Findings go back into the next round" },
+    ],
+  },
+];
+
+function HowIWork() {
+  return (
+    <section aria-labelledby="how-i-work" className="py-16 sm:py-24">
+      <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#a3a3a3]">How I work</p>
+      <h2
+        id="how-i-work"
+        className="mt-3 max-w-[40rem] text-[clamp(28px,3.4vw,40px)] font-medium leading-[1.2] tracking-[-0.025em] text-[#262626] dark:text-[#e5e5e5]"
+      >
+        From a vague ask to <span className={ABOUT_GRAD}>something shipped</span>.
+      </h2>
+      <p className="mt-3 max-w-[40rem] text-[15px] leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
+        The same loop on every project: understand first, check with product and engineering at each step, test with real users, and let what I learn feed the next round.
+      </p>
+      <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {PROCESS_PHASES.map((ph, i) => (
+          <li key={ph.name} className={`rounded-2xl border p-5 ${ph.tone}`}>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[#262626] shadow-sm dark:bg-white/10 dark:text-white">
+                {i + 1}
+              </span>
+              <h3 className="text-[17px] font-medium text-[#262626] dark:text-[#f5f5f5]">{ph.name}</h3>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {ph.steps.map((st) => (
+                <li key={st.t}>
+                  <p className="text-[14px] font-medium text-[#262626] dark:text-[#e5e5e5]">{st.t}</p>
+                  {st.n && <p className="mt-0.5 text-[12.5px] text-[#737373] dark:text-[#a3a3a3]">{st.n}</p>}
+                  {st.items && (
+                    <ul className="mt-1 space-y-0.5 text-[12.5px] text-[#737373] dark:text-[#a3a3a3]">
+                      {st.items.map((it) => (
+                        <li key={it}>· {it}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5 dark:border-teal-900 dark:bg-teal-950/30">
+          <h3 className="text-[15px] font-medium text-[#262626] dark:text-[#f5f5f5]">AI in the loop</h3>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
+            I use AI to speed up competitive research, synthesise interview notes and run a second heuristic pass, then check every output myself before it shapes a decision.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-black/10 bg-white/60 p-5 dark:border-white/10 dark:bg-white/5">
+          <h3 className="text-[15px] font-medium text-[#262626] dark:text-[#f5f5f5]">Loops, not a straight line</h3>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
+            Test results go back to the problem statement, the user flow and the prototype. If testing proves a call wrong, I reopen it instead of defending it.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function AboutPage({ onBack }: { onBack: () => void }) {
   return (
     <main className="mx-auto max-w-[72rem] px-6">
@@ -5083,6 +5189,7 @@ function AboutPage({ onBack }: { onBack: () => void }) {
       </button>
       <AboutHero />
       <AboutTraits />
+      <HowIWork />
       <AboutJourney />
     </main>
   );
