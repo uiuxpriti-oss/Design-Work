@@ -6,34 +6,25 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import Lenis from "lenis";
-import Matter from "matter-js";
 import {
   ArrowUpRight,
-  CalendarCheck,
   Wifi,
   ArrowRight,
   ArrowLeft,
   ArrowUp,
   ChevronLeft,
   ChevronRight,
-  Inbox,
-  CircleUserRound,
-  Home,
-  Menu,
-  Send,
   Copy,
   Check,
   X,
   Route,
-  FileText,
   Sun,
   Moon,
-  Award,
   Image as ImageIcon,
   Play,
   Lock,
-  type LucideIcon,
   Github,
   Linkedin,
 } from "lucide-react";
@@ -41,18 +32,15 @@ import {
 import {
   projects,
   caseStudies,
-  toolstack,
   creatives,
   motionWork,
-  awards,
   links,
 } from "./data/content";
 import type { StudyBlock, Persona, CaseStudy } from "./data/content";
-
-// Number of case studies shown on the home page; the rest live on /all-projects.
-const HOME_PROJECT_COUNT = 5;
-const HOME_PROJECTS = projects.slice(0, HOME_PROJECT_COUNT);
 import { playTap } from "./sound";
+import HomePage from "./home/HomePage";
+import { inApp } from "./inApp";
+import "./site-header.css";
 import {
   FigmaLogo,
   FramerLogo,
@@ -65,14 +53,6 @@ import {
   ClaudeLogo,
   NotionLogo,
   LottieLabLogo,
-  SkProductDesign,
-  SkDataDriven,
-  SkDesignSystems,
-  SkPrototyping,
-  SkAiWorkflows,
-  SkInteraction,
-  SkFigmaToCode,
-  SkUxResearch,
 } from "./brands";
 
 type BrandLogo = (props: { className?: string }) => JSX.Element;
@@ -261,128 +241,6 @@ function ContactSocials() {
   );
 }
 
-// Mobile "Get in touch" as a bottom sheet (the desktop popover is awkward on
-// small screens), with the same email-copy + LinkedIn actions.
-function ContactSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    if (open) document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(links.emailAddress);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* clipboard unavailable */
-    }
-  };
-  return (
-    <div
-      className={`fixed inset-0 z-[80] sm:hidden ${open ? "" : "pointer-events-none"}`}
-      aria-hidden={!open}
-    >
-      <div
-        onClick={onClose}
-        className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${
-          open ? "opacity-100" : "opacity-0"
-        }`}
-      />
-      <div
-        role="dialog"
-        aria-label="Get in touch"
-        className={`absolute inset-x-0 bottom-0 rounded-t-3xl bg-neutral-900 p-6 pb-8 text-white shadow-2xl ring-1 ring-white/10 transition-transform duration-300 ease-out ${
-          open ? "translate-y-0" : "translate-y-full"
-        }`}
-      >
-        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-white/20" />
-        <div className="flex items-center justify-between">
-          <span className="text-[15px] font-medium text-white/60">Get in touch</span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="text-white/50 transition-colors hover:text-white"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[13px] text-white/45">Email</p>
-            <p className="truncate text-[15px] font-semibold">{links.emailAddress}</p>
-          </div>
-          <button
-            type="button"
-            onClick={copyEmail}
-            aria-label={copied ? "Email copied" : "Copy email"}
-            className="shrink-0 rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            {copied ? (
-              <Check className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-            ) : (
-              <Copy className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-        <ContactSocials />
-      </div>
-    </div>
-  );
-}
-
-const NAV: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "work", label: "Work", icon: Inbox },
-  { id: "about", label: "About", icon: CircleUserRound },
-];
-
-// Solid pill for the scrolled nav — opaque so it stays readable over content
-// (glassmorphism washed out against the page cards).
-const NAV_SOLID =
-  "border border-[#EDEDED] bg-background transition-all duration-200 ease-out dark:border-[#2a2a2a]";
-
-function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState(ids[0]);
-  // While a click-driven scroll is in flight, ignore updates so the clicked
-  // tab stays active instead of flickering through intervening sections.
-  const lockUntil = useRef(0);
-  useEffect(() => {
-    const onScroll = () => {
-      if (Date.now() < lockUntil.current) return;
-      const line = window.innerHeight * 0.35;
-      let current = ids[0];
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) current = id;
-      }
-      // At the very bottom, the last section is always the active one — even
-      // if it's too short to reach the line (e.g. Skills & Tools).
-      if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 4
-      ) {
-        current = ids[ids.length - 1];
-      }
-      setActive(current);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [ids]);
-  const selectActive = (id: string) => {
-    lockUntil.current = Date.now() + 800;
-    setActive(id);
-  };
-  return [active, selectActive] as const;
-}
-
 function useTheme() {
   const [dark, setDark] = useState(() => {
     if (typeof document === "undefined") return false;
@@ -396,17 +254,49 @@ function useTheme() {
       /* ignore */
     }
   }, [dark]);
-  return { dark, toggle: () => setDark((v) => !v) };
+  // The new theme opens like a circle from the button, where the browser can do it.
+  const toggle = (button: HTMLElement) => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const doc = document as Document & {
+      startViewTransition?: (update: () => void) => { ready: Promise<void> };
+    };
+    if (still || !doc.startViewTransition) {
+      setDark((v) => !v);
+      return;
+    }
+    const r = button.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    doc
+      .startViewTransition(() => {
+        flushSync(() => setDark((v) => !v));
+      })
+      .ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+          {
+            duration: 700,
+            easing: "cubic-bezier(.4,0,.2,1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {
+        /* the switch still happened, only without the circle */
+      });
+  };
+  return { dark, toggle };
 }
 
-function ThemeToggle() {
+function ThemeToggle({ className }: { className: string }) {
   const { dark, toggle } = useTheme();
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={(e) => toggle(e.currentTarget)}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 outline-none transition-colors duration-300 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/20 ${NAV_SOLID}`}
+      className={className}
     >
       {dark ? (
         <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -417,6 +307,7 @@ function ThemeToggle() {
   );
 }
 
+// The header on every page. On the home page, Work and Contact scroll to their sections.
 function Header({
   page,
   onHome,
@@ -428,256 +319,70 @@ function Header({
   onWork: () => void;
   onAbout: () => void;
 }) {
-  // Transparent logo mark; falls back to the dot.
-  const avatar = "logo.png";
-  const [avatarOk, setAvatarOk] = useState(true);
-  const active =
-    page === "projects" || page === "case"
-      ? "work"
-      : page === "about"
-        ? "about"
-        : "home";
+  const home = page === "home";
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const go = (id: string) => {
-    setMenuOpen(false);
-    if (id === "home") onHome();
-    else if (id === "work") onWork();
-    else onAbout();
-  };
+  const homePath = pathForRoute({ page: "home" });
   return (
-    <header className="sticky top-0 z-30">
-      <nav className="mx-auto flex max-w-[72rem] items-center justify-between px-4 py-4 sm:px-6 sm:py-5">
-        <div className="flex items-center gap-2 sm:gap-4">
-          <button
-            type="button"
-            onClick={onHome}
-            aria-label="Home"
-            className={`w-9 shrink-0 translate-x-0 scale-100 overflow-hidden opacity-100 transition-all duration-500 ease-out ${
-              scrolled
-                ? "sm:pointer-events-none sm:w-0 sm:-translate-x-1 sm:scale-90 sm:opacity-0"
-                : ""
-            }`}
-          >
-            {avatar && avatarOk ? (
-              <img
-                src={assetUrl(avatar)}
-                alt="Priti Jani"
-                onError={() => setAvatarOk(false)}
-                className="block aspect-square h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-border"
-              />
-            ) : (
-              <span className="inline-block h-8 w-8 rounded-full bg-foreground align-middle" />
-            )}
-          </button>
-          <div
-            className={`hidden items-center gap-0.5 rounded-full p-1 transition-all duration-500 ease-out sm:flex sm:gap-1 ${NAV_SOLID} ${
-              scrolled ? "-ml-2 sm:-ml-4" : ""
-            } ${
-              // On a case study, the floating "All work" button replaces the tabs
-              // once you start reading, so the header stays out of the way.
-              page === "case" && scrolled
-                ? "pointer-events-none -translate-y-1 opacity-0"
-                : ""
-            }`}
-          >
-            {NAV.map(({ id, label, icon: Icon }) => {
-              const isActive = active === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => go(id)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium leading-none outline-none transition duration-200 ease-out active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-1.5 sm:px-4 sm:py-2 sm:text-[15px] ${
-                    isActive
-                      ? "bg-[#FAFBFC] text-foreground shadow-[inset_0_0_0_1px_rgba(0,0,0,0.04)] active:bg-[#FAFBFC] dark:bg-foreground/[0.08] dark:shadow-none"
-                      : "text-foreground/70 hover:bg-[#FAFBFC] hover:text-foreground active:bg-[#FAFBFC] dark:hover:bg-foreground/[0.06]"
-                  }`}
-                >
-                  {isActive && <Icon className="h-4 w-4" aria-hidden="true" />}
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div className="relative flex items-center gap-1 sm:gap-2">
-          <ThemeToggle />
-          <a
-            href={links.cv}
-            target="_blank"
-            rel="noreferrer"
-            className={`hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-foreground outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/25 sm:inline-flex sm:px-3.5 ${NAV_SOLID}`}
-          >
-            <FileText className="h-4 w-4" aria-hidden="true" /> Resume
+    <header
+      className={`site-header ${home ? "is-home" : ""} ${page === "case" && scrolled ? "is-reading" : ""}`}
+    >
+      <div className="sh-in">
+        <div className="sh-left">
+          <a className="sh-me" href={homePath} onClick={inApp(onHome)} aria-label="Priti Jani, home">
+            <img src={assetUrl("home/avatar.webp")} width={44} height={44} alt="" />
           </a>
-          <ContactButton
-            align="right"
-            className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full bg-primary text-sm font-medium text-primary-foreground outline-none transition-all duration-300 ease-out hover:opacity-90 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/25 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2"
-          >
-            <Send className="h-4 w-4" aria-hidden="true" />{" "}
-            <span className="hidden sm:inline">Contact</span>
-          </ContactButton>
-
-          {/* Mobile menu button */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/20 sm:hidden ${NAV_SOLID}`}
-          >
-            {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
+          <nav className="sh-menu" aria-label="Main">
+            <a
+              className="sh-wide"
+              href={homePath}
+              onClick={inApp(onHome)}
+              aria-current={home ? "page" : undefined}
+            >
+              Home
+            </a>
+            {home ? (
+              <a href="#work">Work</a>
             ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <a
+                href={pathForRoute({ page: "projects", projectsTab: "case" })}
+                onClick={inApp(onWork)}
+                aria-current={page === "about" ? undefined : page === "case" ? "true" : "page"}
+              >
+                Work
+              </a>
             )}
-          </button>
-
-          {/* Mobile dropdown menu */}
-          {menuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-40 sm:hidden"
-                onClick={() => setMenuOpen(false)}
-                aria-hidden="true"
-              />
-              <div className="absolute right-0 top-full z-50 mt-2 w-60 origin-top-right rounded-2xl border border-border bg-card p-2 shadow-xl sm:hidden">
-                {NAV.map(({ id, label, icon: Icon }) => {
-                  const isActive = active === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => go(id)}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-medium transition-colors ${
-                        isActive
-                          ? "bg-[#FAFBFC] text-foreground dark:bg-foreground/[0.06]"
-                          : "text-foreground/70 hover:bg-[#FAFBFC] dark:hover:bg-foreground/[0.04]"
-                      }`}
-                    >
-                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                      {label}
-                    </button>
-                  );
-                })}
-                <div className="my-1.5 h-px bg-border" />
-                <a
-                  href={links.cv}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-foreground/80 hover:bg-foreground/[0.04]"
-                >
-                  <FileText className="h-[18px] w-[18px]" aria-hidden="true" /> Resume
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setContactOpen(true);
-                  }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-medium text-foreground/80 hover:bg-foreground/[0.04]"
-                >
-                  <Send className="h-[18px] w-[18px]" aria-hidden="true" /> Contact
-                </button>
-              </div>
-            </>
-          )}
+            <a
+              href={pathForRoute({ page: "about" })}
+              onClick={inApp(onAbout)}
+              aria-current={page === "about" ? "page" : undefined}
+            >
+              About
+            </a>
+          </nav>
         </div>
-      </nav>
-      <ContactSheet open={contactOpen} onClose={() => setContactOpen(false)} />
+        <ThemeToggle className="sh-pill sh-theme" />
+        <a className="sh-pill sh-wide" href={assetUrl(links.cv)} target="_blank" rel="noreferrer">
+          Resume
+        </a>
+        {home ? (
+          <a className="sh-pill sh-contact" href="#contact">
+            Contact
+          </a>
+        ) : (
+          <ContactButton className="sh-pill sh-contact">Contact</ContactButton>
+        )}
+      </div>
     </header>
   );
 }
 
-function SideNav({
-  items = HOME_PROJECTS,
-  watchId = "work",
-}: {
-  items?: typeof projects;
-  watchId?: string;
-} = {}) {
-  const [active, selectActive] = useActiveSection(items.map((p) => p.id));
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const onScroll = () => {
-      const el = document.getElementById(watchId);
-      if (!el) return setShow(false);
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // Only while the tracked (case studies) section spans the viewport.
-      setShow(r.top < vh * 0.4 && r.bottom > vh * 0.5);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [watchId]);
-  const reveal = `transition-all duration-300 ease-out ${
-    show ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"
-  }`;
-  return (
-    <aside
-      className={`hidden xl:block fixed left-8 top-1/2 -translate-y-1/2 z-20 ${
-        show ? "" : "pointer-events-none"
-      }`}
-    >
-      <ul className="space-y-3 text-[14px]">
-        {items.map((p, i) => {
-          const isActive = active === p.id;
-          return (
-            <li
-              key={p.id}
-              className={reveal}
-              style={{ transitionDelay: show ? `${i * 60}ms` : "0ms" }}
-            >
-              <a
-                href={`#${p.id}`}
-                onClick={() => selectActive(p.id)}
-                aria-current={isActive ? "true" : undefined}
-                className={`group flex items-center gap-3.5 rounded-md outline-none transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-foreground/20 ${
-                  isActive
-                    ? "text-foreground font-medium"
-                    : "text-muted-foreground/60 hover:text-foreground"
-                }`}
-              >
-                {/* Fixed-width marker area; lines share a left edge and the
-                    active (longer) line extends to the right, per the reference. */}
-                <span className="flex w-8 justify-start" aria-hidden="true">
-                  <span
-                    className={`rounded-full transition-all duration-300 ease-out ${
-                      isActive
-                        ? "w-8 h-0.5 bg-foreground"
-                        : "w-4 h-px bg-muted-foreground/50 group-hover:w-6 group-hover:bg-foreground/70"
-                    }`}
-                  />
-                </span>
-                {p.title}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </aside>
-  );
-}
-
 const GREETINGS = ["नमस्ते", "Hola", "Bonjour", "你好", "Hello"];
-const HERO_PHRASES = [
-  "opening Figma.",
-  "sketching a solution.",
-  "assuming what users need.",
-  "designing a single screen.",
-];
 
 type SplashPhase = "show" | "leaving" | "done";
 
@@ -747,193 +452,6 @@ function StartupSplash({ phase, onPhase }: { phase: SplashPhase; onPhase: (p: Sp
         </span>
       </span>
     </div>
-  );
-}
-
-function Hero({ ready }: { ready: boolean }) {
-  const [i, setI] = useState(0);
-  const [copied, setCopied] = useState(false);
-  const rot = useRef<number | undefined>(undefined);
-  const restart = () => {
-    window.clearInterval(rot.current);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      rot.current = window.setInterval(() => setI((n) => (n + 1) % HERO_PHRASES.length), 2800);
-  };
-  useEffect(() => {
-    restart();
-    return () => {
-      window.clearInterval(rot.current);
-    };
-  }, []);
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(links.emailAddress);
-    } catch {
-      /* clipboard unavailable */
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-  const words = ["Product", "Designer", "who", "asks", "the", "right", "questions", "\n", "before", "*"];
-  const started = ready ? "on" : "off";
-  const grad = {
-    background: "var(--hr-grad)",
-    WebkitBackgroundClip: "text",
-    backgroundClip: "text",
-    color: "transparent",
-    display: "inline-block",
-    animation: "heroIn .6s cubic-bezier(.2,.7,.2,1)",
-  } as const;
-  const btn =
-    "flex items-center gap-2.5 rounded-full border border-[var(--hr-border)] bg-[var(--hr-bg)] px-4 py-2.5 text-base text-[var(--hr-link)] md:text-[15px] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#A3A3A3] hover:text-[var(--hr-strong)] hover:shadow-[0_6px_16px_rgba(0,0,0,.06)]";
-  const chip = "inline-flex h-6 w-6 items-center justify-center rounded-md text-[var(--hr-chip-text)] bg-[var(--hr-chip)]";
-  const status = (
-    <div
-      className="flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-base md:text-[15px]"
-      style={{
-        background: "var(--hr-bg)",
-        borderColor: "var(--hr-border)",
-        color: "var(--hr-link)",
-      }}
-    >
-      <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--hr-green)", animation: "heroPulse 2s infinite" }} />
-      <span style={{ color: "var(--hr-green)", fontWeight: 500 }}>Open to work</span>
-      <span>&middot; For new opportunities</span>
-    </div>
-  );
-  return (
-    <section
-      id="home"
-      className="hero-root relative flex flex-col overflow-hidden pb-6 pt-8 sm:pb-[clamp(72px,10vh,110px)] sm:pt-[clamp(112px,16vh,150px)]"
-      style={{
-        background: "var(--hr-bg)",
-        color: "var(--hr-text)",
-        fontFamily: "'Manrope', system-ui, sans-serif",
-      }}
-    >
-      <div className="relative mx-auto flex w-full max-w-[72rem] flex-wrap items-end justify-between gap-12 px-4 sm:px-6">
-        <div className="flex max-w-[880px] flex-col gap-5 sm:gap-8">
-          <p style={{ margin: "0 0 -8px", fontSize: "clamp(20px,1.6vw,22px)", fontWeight: 500, letterSpacing: "-0.02em", color: "var(--hr-mute)" }}>
-            Hi, I&apos;m <span style={{ color: "var(--hr-strong)" }}>Priti Jani</span>
-          </p>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: "clamp(34px,3.2vw,40px)",
-              fontWeight: 500,
-              lineHeight: 1.3,
-              letterSpacing: "-0.025em",
-              color: "var(--hr-text)",
-            }}
-          >
-            {words.map((w, k) =>
-              w === "\n" ? (
-                // Fixed break so the headline is always two lines on desktop, whichever phrase is showing.
-                <br key={started + k} className="hidden lg:block" />
-              ) : (
-                <span key={started + k}>
-                  <span
-                    style={{
-                      display: "inline-block",
-                      animation: `heroIn .7s cubic-bezier(.2,.7,.2,1) ${k * 0.08}s both`,
-                    }}
-                  >
-                    {w === "*" ? (
-                      <span
-                        key={i}
-                        onClick={() => {
-                          setI((n) => (n + 1) % HERO_PHRASES.length);
-                          restart();
-                        }}
-                        style={{ ...grad, cursor: "pointer" }}
-                      >
-                        {HERO_PHRASES[i]}
-                      </span>
-                    ) : (
-                      w
-                    )}
-                  </span>
-                  {k < words.length - 1 ? " " : null}
-                </span>
-              ),
-            )}
-          </h1>
-        </div>
-      </div>
-
-      <p
-        className="relative mx-auto mb-4 mt-8 w-full max-w-[72rem] px-4 text-base sm:mb-5 sm:mt-[clamp(56px,10vh,96px)] sm:px-6 md:text-[15px]"
-        style={{ color: "var(--hr-mute)" }}
-      >
-        Feel free to connect, I&rsquo;m always up for a good conversation.
-      </p>
-      <div className="relative">
-        <div className="absolute inset-x-0 top-1/2 hidden h-px sm:block" style={{ background: "var(--hr-border)" }} />
-        <div className="relative mx-auto flex max-w-[72rem] flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex flex-wrap gap-4 sm:gap-6">
-            <a href={links.linkedin} target="_blank" rel="noreferrer" className={btn}>
-              LinkedIn <span className={chip}><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
-            </a>
-            <button type="button" onClick={copyEmail} className={`${btn} cursor-pointer`} style={{ font: "inherit" }}>
-              {copied ? "Copied to clipboard" : "Copy email"} <span className={chip}>{copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}</span>
-            </button>
-            <a href={links.cv} target="_blank" rel="noreferrer" className={btn}>
-              Resume <span className={chip}><ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
-            </a>
-            <a
-              href={links.bookingUrl || `mailto:${links.emailAddress}?subject=15-min%20call&body=Hi%20Priti%2C%20I%27d%20like%20to%20book%20a%2015-minute%20call.`}
-              target={links.bookingUrl ? "_blank" : undefined}
-              rel="noreferrer"
-              className={btn}
-            >
-              Book a 15-min call <span className={chip}><CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" /></span>
-            </a>
-          </div>
-          {status}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const SPECIALTIES = [
-  "AI Powered UX",
-  "Data Heavy Platforms",
-  "Complex Workflows",
-  "Decision Centric Design",
-  "Design Systems",
-  "Enterprise UX",
-  "Design → Code",
-  "BI Platforms",
-  "AI Tooling",
-  "Healthcare",
-  "GovTech",
-  "Ecommerce",
-];
-
-function FocusAreas() {
-  const row = [...SPECIALTIES, ...SPECIALTIES];
-  return (
-    <section className="mt-6 overflow-hidden py-10">
-      {/* Band + text tilt together (width-extended so it bleeds past both edges) → text stays inside the band on every screen width, no scale so it stays crisp */}
-      <div className="-ml-[6%] w-[112%] -rotate-2">
-        <div className="marquee-track overflow-hidden border-y border-white/10 bg-brand-grad py-4 shadow-lg">
-          <div className="animate-marquee marquee-anim flex w-max items-center gap-6 [backface-visibility:hidden] [will-change:transform]">
-            {row.map((s, i) => (
-              <span
-                key={i}
-                className="flex items-center gap-6 whitespace-nowrap text-[15px] font-medium text-white/85"
-              >
-                {s}
-                <span className="text-sky-200/80" aria-hidden="true">
-                  ✦
-                </span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -1073,45 +591,6 @@ function ProjectCard({
         </div>
       </button>
     </article>
-  );
-}
-
-function Work({
-  onViewAll,
-  onOpen,
-}: {
-  onViewAll: () => void;
-  onOpen: (id: string) => void;
-}) {
-  return (
-    <section id="work" className="mt-14 sm:mt-24 space-y-6">
-      <div className="space-y-1">
-        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-          Selected Work
-        </p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Case studies
-        </h2>
-      </div>
-      <CaseStack className="flex flex-col gap-6">
-        {HOME_PROJECTS.map((project, i) => (
-          <ProjectCard key={project.id} project={project} onOpen={onOpen} flip={i % 2 === 1} />
-        ))}
-      </CaseStack>
-      <div className="flex justify-center pt-4">
-        <button
-          type="button"
-          onClick={onViewAll}
-          className="group inline-flex items-center gap-2 rounded-full border border-border bg-background px-6 py-3 text-sm font-medium text-foreground outline-none transition-all duration-200 ease-out hover:bg-card active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          View all work
-          <ArrowRight
-            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </button>
-      </div>
-    </section>
   );
 }
 
@@ -1495,25 +974,6 @@ function ProjectsPage({
         />
       )}
     </>
-  );
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-}: {
-  eyebrow: string;
-  title: ReactNode;
-}) {
-  return (
-    <div>
-      <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-        {eyebrow}
-      </p>
-      <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {title}
-      </h2>
-    </div>
   );
 }
 
@@ -4067,469 +3527,6 @@ function CaseStudyPage({
   );
 }
 
-// Real brand marks (SVG files in /public/tools) sit on a brand-coloured tile.
-// Tools with a bundled inline logo (Figma, Framer, Notion, HTML…) use BRAND_LOGOS instead.
-const TOOL_TILES: Record<string, { bg: string; src?: string; text?: string; fg?: string; pad?: number }> = {
-  Claude: { bg: "#D97757", src: "tools/claude.svg" },
-  ChatGPT: { bg: "#000000", src: "tools/openai.svg" },
-  Lovable: { bg: "#0B0B12", src: "tools/lovable.svg" },
-  Jira: { bg: "#0052CC", src: "tools/jira.svg" },
-  Confluence: { bg: "#1868DB", src: "tools/confluence.svg" },
-  Maze: { bg: "#2B5BFF", src: "tools/maze.svg" },
-  Hotjar: { bg: "#FF3C00", src: "tools/hotjar.svg" },
-  LottieLab: { bg: "transparent", src: "tools/lottielab.svg", pad: 0 },
-  Miro: { bg: "#FFD02F", src: "tools/miro.svg" },
-};
-
-function ToolGlyph({ name }: { name: string }) {
-  if (name === "Claude Code")
-    return (
-      <span
-        aria-hidden="true"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#1f1e1d] text-[12px] font-bold leading-none text-[#d97757]"
-      >
-        &gt;_
-      </span>
-    );
-  const t = TOOL_TILES[name];
-  if (t) {
-    return (
-      <span
-        aria-hidden="true"
-        style={{ background: t.bg, color: t.fg }}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[11px] font-bold leading-none"
-      >
-        {t.src ? <img src={assetUrl(t.src)} alt="" className={t.pad === 0 ? "h-8 w-8 rounded-[10px]" : "h-[18px] w-[18px]"} draggable={false} /> : t.text}
-      </span>
-    );
-  }
-  const Brand = BRAND_LOGOS[name];
-  if (Brand) return <Brand className="h-8 w-8 shrink-0" />;
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-slate-700 text-[11px] font-bold leading-none text-white"
-    >
-      {name.slice(0, 2)}
-    </span>
-  );
-}
-
-const SKILL_CARDS: { label: string; fact: string; Icon: (p: { className?: string }) => ReactNode }[] = [
-  { label: "Product Design", fact: "4+ years in enterprise SaaS, AI and data", Icon: SkProductDesign },
-  { label: "Data driven Design", fact: "Dashboards, alerts and data workflows", Icon: SkDataDriven },
-  { label: "Design Systems", fact: "120+ components, 40% more reuse", Icon: SkDesignSystems },
-  { label: "Prototyping", fact: "Figma, Framer, ProtoPie", Icon: SkPrototyping },
-  { label: "AI Workflows", fact: "Ask Me, a GenAI analytics assistant", Icon: SkAiWorkflows },
-  { label: "Interaction Design", fact: "Micro interactions that guide", Icon: SkInteraction },
-  { label: "Figma to Code", fact: "Figma MCP and Claude Code", Icon: SkFigmaToCode },
-  { label: "UX Research", fact: "Usability tests, WCAG audits on 80+ screens", Icon: SkUxResearch },
-];
-
-// **bold** marks the words that stay dark; everything else starts light and fills in on scroll.
-const SKILLS_STATEMENT =
-  "I design **decision centric products** for complex data workflows, work closely with **engineering teams** and obsess over **details that ship.**";
-
-function SkillsStatement() {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const [progress, setProgress] = useState(1);
-  const words = SKILLS_STATEMENT.split(/(\*\*[^*]+\*\*)/)
-    .filter(Boolean)
-    .flatMap((part) =>
-      part.startsWith("**")
-        ? part.slice(2, -2).split(" ").map((w) => ({ w, bold: true }))
-        : part.split(" ").filter(Boolean).map((w) => ({ w, bold: false })),
-    );
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const update = () => {
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      setProgress(Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.45))));
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-  return (
-    <p
-      ref={ref}
-      className="text-lg font-light leading-[1.6] tracking-tight sm:text-[22px]"
-    >
-      {words.map((x, i) => {
-        const lit = progress * words.length > i;
-        return (
-          <span
-            key={i}
-            className={`transition-colors duration-300 ${
-              x.bold
-                ? "font-semibold text-foreground"
-                : lit
-                  ? "text-foreground/45"
-                  : "text-foreground/20"
-            }`}
-          >
-            {x.w}{" "}
-          </span>
-        );
-      })}
-    </p>
-  );
-}
-
-function SkillCard({ label, Icon }: (typeof SKILL_CARDS)[number]) {
-  return (
-    <li className="skill-card group flex cursor-default items-center gap-4 rounded-[2px] bg-white px-5 py-6 sm:last:rounded-br-[24px] dark:bg-card transition-shadow duration-300 hover:shadow-[0_6px_20px_rgba(0,0,0,0.05)]">
-      <Icon className="skill-icon h-7 w-7 shrink-0 text-foreground/80 transition-colors duration-300" />
-      <span className="skill-label text-[15px] font-medium tracking-tight text-foreground">{label}</span>
-    </li>
-  );
-}
-
-// Tool logos that drop into the empty space of the Skills panel and pile up (physics via matter-js).
-const PILE_TOOLS = toolstack.flatMap((g) => g.tools);
-
-function ToolPile() {
-  const wrap = useRef<HTMLDivElement>(null);
-  const [started, setStarted] = useState(false);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const els = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
-    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setStarted(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.5 },
-    );
-    io.observe(el);
-    return () => {
-      ro.disconnect();
-      io.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!started || size.w < 120 || size.h < 120) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tile = size.w < 360 ? 46 : 54;
-    const { Engine, Bodies, Body, Composite } = Matter;
-    const engine = Engine.create({ enableSleeping: true });
-    engine.gravity.y = 0.7;
-    const wall = { isStatic: true, friction: 0.6 } as const;
-    const t = 80;
-    Composite.add(engine.world, [
-      Bodies.rectangle(size.w / 2, size.h + t / 2, size.w + t * 2, t, wall),
-      Bodies.rectangle(-t / 2, size.h / 2, t, size.h * 4, wall),
-      Bodies.rectangle(size.w + t / 2, size.h / 2, t, size.h * 4, wall),
-    ]);
-    const bodies: Matter.Body[] = [];
-    const timers: number[] = [];
-    let raf = 0;
-    let last = performance.now();
-    let running = true;
-    const draw = () => {
-      bodies.forEach((b, i) => {
-        const node = els.current[i];
-        if (node) node.style.transform = `translate(${b.position.x - tile / 2}px, ${b.position.y - tile / 2}px) rotate(${b.angle}rad)`;
-      });
-    };
-    const loop = (now: number) => {
-      if (!running) return;
-      Engine.update(engine, Math.min(32, now - last));
-      last = now;
-      draw();
-      raf = requestAnimationFrame(loop);
-    };
-    PILE_TOOLS.forEach((_, i) => {
-      const x = tile / 2 + 8 + Math.random() * Math.max(10, size.w - tile - 16);
-      const b = Bodies.rectangle(x, reduce ? size.h - tile / 2 - (i % 6) * tile : -tile - 10, tile, tile, {
-        chamfer: { radius: 14 },
-        restitution: 0.28,
-        friction: 0.5,
-        frictionAir: 0.01,
-        angle: (Math.random() - 0.5) * 0.7,
-      });
-      bodies.push(b);
-      const add = () => {
-        Composite.add(engine.world, b);
-        Body.setVelocity(b, { x: (Math.random() - 0.5) * 2, y: 1 });
-      };
-      if (reduce) add();
-      else timers.push(window.setTimeout(add, 250 + i * 150));
-    });
-    if (reduce) {
-      for (let k = 0; k < 120; k++) Engine.update(engine, 16);
-      draw();
-    } else {
-      raf = requestAnimationFrame(loop);
-    }
-    return () => {
-      running = false;
-      cancelAnimationFrame(raf);
-      timers.forEach(clearTimeout);
-      Composite.clear(engine.world, false);
-      Engine.clear(engine);
-    };
-  }, [started, size.w, size.h]);
-
-  return (
-    <div ref={wrap} className="pointer-events-none absolute inset-0 overflow-hidden" aria-label="Tools I use">
-      {PILE_TOOLS.map((name, i) => (
-        <div
-          key={name}
-          ref={(n) => {
-            els.current[i] = n;
-          }}
-          title={name}
-          className="pointer-events-auto absolute left-0 top-0 flex h-[54px] w-[54px] items-center justify-center rounded-[14px] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_rgba(0,0,0,0.05)] dark:bg-card"
-          style={{ transform: "translate(-200px,-200px)", willChange: "transform" }}
-        >
-          <ToolGlyph name={name} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function SkillsPanel() {
-  return (
-    <div className="rounded-[32px] bg-[#FAFBFC] p-6 sm:pb-2 sm:pl-10 sm:pr-2 sm:pt-10 dark:bg-white/[0.05]">
-      <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Skills</p>
-      <div className="mt-5 grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-8">
-        <div className="relative flex max-w-[34rem] flex-col lg:max-w-none lg:pr-6">
-          <ToolPile />
-          <div className="relative z-10 max-w-[34rem]">
-            <SkillsStatement />
-          </div>
-          <div aria-hidden="true" className="min-h-[15rem] flex-1" />
-        </div>
-        <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:mt-20">
-          {SKILL_CARDS.map((c) => (
-            <SkillCard key={c.label} {...c} />
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-function SkillsAndTools() {
-  return (
-    <section id="skills-tools" className="mt-14 scroll-mt-24 sm:mt-24">
-      <SkillsPanel />
-    </section>
-  );
-}
-
-function AwardRow({
-  a,
-  n,
-  onOpen,
-}: {
-  a: (typeof awards)[number];
-  n: number;
-  onOpen: (a: (typeof awards)[number]) => void;
-}) {
-  const [imgOk, setImgOk] = useState(true);
-  const hasImg = Boolean(a.certificate) && imgOk;
-  return (
-    <div className="group relative border-t border-border">
-      <button
-        type="button"
-        onClick={() => hasImg && onOpen(a)}
-        aria-label={`View ${a.title} certificate`}
-        className={`grid w-full grid-cols-1 gap-x-8 gap-y-3 py-8 text-left outline-none transition-colors focus-visible:bg-foreground/[0.02] sm:grid-cols-[1fr_1fr] sm:items-start ${
-          hasImg ? "cursor-pointer" : "cursor-default"
-        }`}
-      >
-        <div className="flex gap-4">
-          <span className="pt-1 text-[13px] tabular-nums text-muted-foreground/70">
-            {String(n).padStart(2, "0")}
-          </span>
-          <div>
-            <h3 className="text-xl font-semibold tracking-tight text-foreground transition-[font-style] group-hover:italic sm:text-2xl">
-              {a.title}
-            </h3>
-            <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              {a.issuer}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start justify-between gap-6 sm:pl-2">
-          <p className="max-w-md text-[14px] leading-relaxed text-muted-foreground">
-            {a.description}
-          </p>
-          <span className="hidden shrink-0 items-center gap-1 pt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-foreground sm:inline-flex">
-            View
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-        </div>
-      </button>
-
-      {/* Certificate preview — floats in on hover (desktop) */}
-      <div className="pointer-events-none absolute right-0 top-1/2 z-20 hidden w-[300px] -translate-y-1/2 translate-x-6 scale-95 overflow-hidden rounded-xl bg-card opacity-0 shadow-2xl ring-1 ring-border transition-all duration-200 ease-out group-hover:translate-x-2 group-hover:scale-100 group-hover:opacity-100 xl:block">
-        <div className="aspect-[16/11] w-full overflow-hidden">
-          {hasImg ? (
-            <img
-              src={assetUrl(a.certificate ?? "")}
-              alt={`${a.title} certificate`}
-              onError={() => setImgOk(false)}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover object-top"
-            />
-          ) : (
-            <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${a.gradient}`}>
-              <Award className="h-8 w-8 text-foreground/30" aria-hidden="true" />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CertificateLightbox({
-  award,
-  onClose,
-}: {
-  award: (typeof awards)[number];
-  onClose: () => void;
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
-    lenis?.stop();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      lenis?.start();
-    };
-  }, [onClose]);
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${award.title} certificate`}
-      onClick={onClose}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-black/80 p-4 backdrop-blur-sm sm:p-8"
-    >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close certificate"
-        className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/40"
-      >
-        <X className="h-5 w-5" aria-hidden="true" />
-      </button>
-      <img
-        src={assetUrl(award.certificate ?? "")}
-        alt={`${award.title} certificate`}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
-      />
-      <p className="text-center text-sm text-white/80">
-        <span className="font-semibold text-white">{award.title}</span>
-        <span className="mx-1.5 text-white/40">·</span>
-        {award.issuer} · {award.year}
-      </p>
-    </div>
-  );
-}
-
-function Awards() {
-  const [open, setOpen] = useState<(typeof awards)[number] | null>(null);
-  return (
-    <section id="awards" className="mt-14 sm:mt-24 scroll-mt-24">
-      <SectionHeading eyebrow="Recognition" title="Awards & accolades" />
-      <div className="mt-8 border-b border-border">
-        {awards.map((a, i) => (
-          <AwardRow key={a.title} a={a} n={i + 1} onOpen={setOpen} />
-        ))}
-      </div>
-      {open && (
-        <CertificateLightbox award={open} onClose={() => setOpen(null)} />
-      )}
-    </section>
-  );
-}
-
-function CreativeMarqueeRow({
-  reverse,
-  onOpen,
-}: {
-  reverse: boolean;
-  onOpen: (c: (typeof creatives)[number]) => void;
-}) {
-  const items = reverse ? [...creatives].reverse() : creatives;
-  const line = [...items, ...items];
-  return (
-    <div className="marquee-track overflow-hidden">
-      <div
-        className={`marquee-anim flex w-max gap-6 [--marquee-duration:68s] sm:[--marquee-duration:40s] ${
-          reverse ? "animate-marquee-rev" : "animate-marquee"
-        }`}
-      >
-        {line.map((c, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => onOpen(c)}
-            aria-label={`View ${c.name}`}
-            className={`group relative block h-72 w-[26rem] shrink-0 cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br ${c.gradient} text-left ring-1 ring-border transition-transform duration-300 hover:-translate-y-1`}
-          >
-            {c.image ? (
-              <img
-                src={assetUrl(c.image)}
-                alt={c.name}
-                decoding="async"
-                className={`absolute inset-0 h-full w-full object-cover ${c.center ? "object-center" : "object-top"} transition-transform duration-500 group-hover:scale-[1.04]`}
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-4 -top-10 select-none text-[160px] font-bold leading-none text-foreground/[0.06]"
-              >
-                {c.name[0]}
-              </span>
-            )}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            <ArrowUpRight
-              className="absolute right-5 top-5 h-5 w-5 text-white/80 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              aria-hidden="true"
-            />
-            <div className="absolute inset-x-0 bottom-0 flex flex-col p-6">
-              <p className="text-lg font-medium text-white">{c.name}</p>
-              <p className="text-[14px] text-white/70">{c.category}</p>
-            </div>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function CreativeLightbox({
   item,
   onClose,
@@ -4632,45 +3629,6 @@ function CreativeLightbox({
         </a>
       </div>
     </div>
-  );
-}
-
-function Creatives({ onViewAll }: { onViewAll: () => void }) {
-  const [open, setOpen] = useState<(typeof creatives)[number] | null>(null);
-  return (
-    <section id="creatives" className="mt-14 sm:mt-24 scroll-mt-24">
-      <div className="mx-auto max-w-[72rem] px-6">
-        <div className="flex items-start justify-between gap-4">
-          <SectionHeading
-            eyebrow="Creative"
-            title={
-              <>
-                Beyond the <span className="italic">brief</span>
-              </>
-            }
-          />
-          <button
-            type="button"
-            onClick={onViewAll}
-            className="group mt-1 inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground/[0.06] px-4 py-2 text-sm font-medium text-foreground outline-none transition-all duration-200 ease-out hover:bg-foreground/[0.1] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            View all
-            <ArrowRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-          Logos, posters, and explorations, work that lives outside the sprint.
-        </p>
-      </div>
-      {/* Full-bleed, a single row of larger cards */}
-      <div className="mt-10 space-y-6">
-        <CreativeMarqueeRow reverse={false} onOpen={setOpen} />
-      </div>
-      {open && <CreativeLightbox item={open} onClose={() => setOpen(null)} />}
-    </section>
   );
 }
 
@@ -5055,27 +4013,6 @@ function AboutJourney() {
           </button>
         ))}
       </div>
-    </section>
-  );
-}
-
-// Home: the positioning line that follows the hero.
-function HomeManifesto() {
-  return (
-    <section aria-label="How I work" className="mx-auto max-w-[72rem] px-6 py-20 sm:py-28">
-      <p className="ml-auto max-w-[52rem] text-pretty text-left text-[clamp(34px,3.2vw,40px)] font-medium leading-[1.3] tracking-[-0.025em] sm:text-right">
-        <span className="text-[#262626] dark:text-[#e5e5e5]">
-          Not here to make it pretty.
-          <br />
-          Here to <span className={ABOUT_GRAD}>make it make sense</span>,
-          <br />
-          and then make it pretty.
-        </span>
-        <br />
-        <span className="text-[#a3a3a3] dark:text-[#6b6b6b]">
-          Open to any tool, method, or 3am thought that leads to a better solution.
-        </span>
-      </p>
     </section>
   );
 }
@@ -5650,8 +4587,10 @@ export default function App() {
     if (window.location.pathname !== path)
       window.history.pushState(null, "", path);
   };
-  // When navigating back to the home page, scroll to this section (else top).
-  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
+  // After the next page change, scroll to this section (else top).
+  const scrollTarget = useRef<string | null>(
+    route0.page === "about" && window.location.hash === "#contact" ? "contact" : null,
+  );
   const openProjects = (tab: "case" | "creative" | "motion") => {
     setProjectsTab(tab);
     setPage("projects");
@@ -5673,11 +4612,15 @@ export default function App() {
     setPage("about");
     pushRoute({ page: "about" });
   };
+  // The Design Race game lives in the footer of the other pages.
+  const goRace = () => {
+    scrollTarget.current = "contact";
+    goAbout();
+  };
   const goHome = () => {
     if (page === "home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      setScrollTarget(null);
       setPage("home");
       pushRoute({ page: "home" });
     }
@@ -5686,13 +4629,10 @@ export default function App() {
     // On page change, jump to the target section (or top). Run after layout
     // settles (double rAF) and bypass CSS smooth-scroll for an instant reset.
     const jump = () => {
-      if (page === "home" && scrollTarget) {
-        const el = document.getElementById(scrollTarget);
-        if (el) {
-          el.scrollIntoView({ behavior: "instant" as ScrollBehavior });
-          setScrollTarget(null);
-          return;
-        }
+      const target = scrollTarget.current && document.getElementById(scrollTarget.current);
+      if (target) {
+        target.scrollIntoView({ behavior: "instant" as ScrollBehavior });
+        return;
       }
       const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
       lenis?.scrollTo(0, { immediate: true, force: true });
@@ -5705,18 +4645,21 @@ export default function App() {
       inner = requestAnimationFrame(jump);
     });
     // Second pass once the new page's images and fonts have settled the layout.
-    const late = window.setTimeout(jump, 250);
+    const late = window.setTimeout(() => {
+      jump();
+      scrollTarget.current = null;
+    }, 250);
     return () => {
       cancelAnimationFrame(outer);
       cancelAnimationFrame(inner);
       window.clearTimeout(late);
     };
-  }, [page, caseId, scrollTarget]);
+  }, [page, caseId]);
   // Sync app state when the user uses the browser back/forward buttons.
   useEffect(() => {
     const onPop = () => {
       const r = routeFromPath();
-      setScrollTarget(null);
+      scrollTarget.current = null;
       setPage(r.page);
       if (r.page === "projects") setProjectsTab(r.projectsTab);
       if (r.page === "case") setCaseId(r.caseId);
@@ -5750,20 +4693,20 @@ export default function App() {
           onAbout={goAbout}
         />
         {page === "home" ? (
-          <>
-            <SideNav />
-            <main>
-              <Hero ready={splash !== "show"} />
-              <HomeManifesto />
-              <FocusAreas />
-              <div className="mx-auto max-w-[72rem] px-6">
-                <Work onViewAll={() => openProjects("case")} onOpen={openCase} />
-                <SkillsAndTools />
-                <Awards />
-              </div>
-            </main>
-            <Creatives onViewAll={() => openProjects("creative")} />
-          </>
+          <HomePage
+            links={links}
+            assetUrl={assetUrl}
+            hrefs={{
+              case: (id) => pathForRoute({ page: "case", caseId: id }),
+              work: pathForRoute({ page: "projects", projectsTab: "case" }),
+              brands: pathForRoute({ page: "projects", projectsTab: "creative" }),
+              race: pathForRoute({ page: "about" }) + "#contact",
+            }}
+            onOpenCase={openCase}
+            onWork={() => openProjects("case")}
+            onBrands={() => openProjects("creative")}
+            onRace={goRace}
+          />
         ) : page === "projects" ? (
           <ProjectsPage initialTab={projectsTab} onOpen={openCase} onBack={goHome} />
         ) : page === "case" && caseId ? (
@@ -5775,9 +4718,9 @@ export default function App() {
         ) : (
           <AboutPage onBack={goHome} />
         )}
-        <SiteFooter />
+        {page !== "home" && <SiteFooter />}
       </div>
-      <FloatingAsk />
+      {page !== "home" && <FloatingAsk />}
     </div>
   );
 }
