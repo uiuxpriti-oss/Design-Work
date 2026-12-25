@@ -12,12 +12,10 @@
     "lenis": "^1.3.25",
     "lottie-web": "^5.13.0",
     "lucide-react": "^0.436.0",
-    "matter-js": "^0.20.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@types/matter-js": "^0.20.2",
     "@types/node": "^26.1.1",
     "@types/react": "^18.3.4",
     "@types/react-dom": "^18.3.0",
