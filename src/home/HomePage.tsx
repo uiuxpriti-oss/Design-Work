@@ -69,13 +69,13 @@ const AWARDS = [
 ];
 
 const BRANDS = [
-  ["home/brand-neant.webp", "Néant wordmark, white and purple on dark blue"],
+  ["home/neant-wordmark.webp", "Néant wordmark, white and purple on dark blue"],
   [
-    "home/brand-career-crush.webp",
+    "home/career-crush-sketch.webp",
     "Pencil sketch: progress plus direction plus continuity equals the Career Crush mark",
   ],
-  ["home/brand-correl.webp", "Correl app icon, wordmark and the icon on a phone home screen"],
-  ["home/brand-data-correl.webp", "Data Correl logo on light, dark and a round outdoor sign"],
+  ["home/correl-app.webp", "Correl app icon, wordmark and the icon on a phone home screen"],
+  ["home/data-correl-board.webp", "Data Correl logo on light, dark and a round outdoor sign"],
 ];
 
 const stroke = {
