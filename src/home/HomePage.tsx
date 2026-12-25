@@ -10,31 +10,32 @@ const WORK = [
     id: "project-ask-me",
     name: "Ask Me",
     line: "An AI analytics tool for Lumenore, rebuilt into a guided flow.",
-    image: "home/work-ask-me.webp",
+    image: "projects/askme.jpg",
   },
   {
     id: "project-studycrux",
     name: "StudyCrux",
     line: "Six admin tools for an edtech platform, brought into one console.",
-    image: "home/work-studycrux.webp",
+    image: "projects/studycrux-cover.jpg",
   },
   {
     id: "project-joulecube",
     name: "Joulecube",
     line: "A website that makes battery storage easy to understand and trust.",
-    image: "home/work-joulecube.webp",
+    image: "projects/joulecube-cover-v2.jpg",
   },
   {
     id: "project-tabnet-security",
     name: "Tabnet Security",
     line: "A trustworthy identity for a modern security product.",
-    image: "home/work-tabnet-security.webp",
+    image: "projects/tabnet-security.jpg",
+    zoom: 1.03, // hides the white corners this cover is saved with
   },
   {
     id: "project-brevio",
     name: "Brevio",
     line: "A launch page for a short film platform, designed and shipped in 24 hours.",
-    image: "home/work-brevio.webp",
+    image: "projects/brevio.jpg",
   },
 ];
 
@@ -61,9 +62,9 @@ const SKILLS: [name: string, tools: string[]][] = [
 ];
 
 const AWARDS = [
-  { src: "home/award-best-performer.webp", width: 946, height: 1282 },
-  { src: "home/award-accenture.webp", width: 918, height: 1301 },
-  { src: "home/award-udemy.webp", width: 1274, height: 946 },
+  { src: "awards/lumenore-best-performer.webp", width: 1136, height: 1536 },
+  { src: "awards/accenture-ux.webp", width: 1241, height: 1754 },
+  { src: "awards/udemy-ux-adobe-xd.webp", width: 1400, height: 1041 },
   { src: "home/award-ehac.webp", width: 1304, height: 918 },
 ];
 
@@ -208,7 +209,7 @@ function HomePage({ links, assetUrl, hrefs, onOpenCase, onWork, onBrands, onRace
             {/* The canvas draws these pictures */}
             <div hidden>
               {WORK.map((w) => (
-                <img key={w.id} className="im" src={assetUrl(w.image)} alt="" />
+                <img key={w.id} className="im" src={assetUrl(w.image)} data-zoom={w.zoom} alt="" />
               ))}
             </div>
           </div>

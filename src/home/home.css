@@ -1239,14 +1239,14 @@
   top: 0;
   width: calc(var(--sx) * 100%);
   height: calc(var(--sy) * 100%);
-  background: #070640;
+  background: #07053c;
 }
 .pj .wall figure:nth-child(2) {
   left: calc(var(--sx) * 100%);
   top: 0;
   right: 0;
   height: calc(var(--sy) * 100%);
-  background: #f9f6f1;
+  background: #faf7f2;
 }
 .pj .wall figure:nth-child(3) {
   left: 0;
@@ -1272,9 +1272,18 @@
   -webkit-user-select: none;
   user-select: none;
 }
+/* The sketch always fills the width, so none of its steps are cut off */
+.pj .wall figure:nth-child(2) img {
+  inset: 50% auto auto 0;
+  height: auto;
+  translate: 0 -50%;
+}
 .pj .wall figure:nth-child(n + 3) img {
   object-fit: cover;
-  scale: 1.015;
+  scale: 1.03; /* hides the white edge these pictures are saved with */
+}
+.pj .bw .ttl {
+  padding-block: clamp(20px, 3vw, 44px) clamp(28px, 3.5vw, 50px);
 }
 .pj .bw .more {
   display: flex;
@@ -1461,6 +1470,7 @@
   height: 300px;
   width: auto;
   translate: -50% -50%;
+  max-width: none;
   border-radius: 18px;
   opacity: 0;
   scale: 0.7;

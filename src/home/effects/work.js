@@ -367,8 +367,8 @@ export function work(wk, { one, all, on, onTheme, loop, still, clamp, off }) {
     }
     sw = W;
     sm = W < 761;
-    cw = sm ? Math.min(306, W * 0.78) : clamp(W * 0.4, 340, 760);
-    ch = cw / 1.2;
+    cw = sm ? Math.min(340, W * 0.84) : clamp(W * 0.46, 380, 880);
+    ch = cw / 1.6; // the shape of the case study covers, so they are not cropped
     gap = sm ? 14 : clamp(W * 0.0145, 16, 30);
     P = cw + gap;
     tot = P * N;
@@ -551,7 +551,7 @@ function crop(img, w, h, r) {
   const c = document.createElement("canvas"),
     g = c.getContext("2d"),
     op = (img.style.objectPosition || "50% 50%").split(" ").map((v) => parseFloat(v) / 100),
-    k = Math.max(w / img.naturalWidth, h / img.naturalHeight),
+    k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (img.dataset.zoom || 1),
     sw = w / k,
     sh = h / k;
   c.width = w;
