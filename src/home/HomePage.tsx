@@ -94,22 +94,19 @@ interface HomePageProps {
     emailAddress: string;
     cal: string;
     linkedin: string;
-    behance: string;
-    github: string;
   };
   /** Turns a path under /public into a URL that works on every host. */
   assetUrl: (path: string) => string;
   /** Page addresses, so links can be opened in a new tab and read by search engines. */
-  hrefs: { case: (id: string) => string; work: string; brands: string; race: string };
+  hrefs: { case: (id: string) => string; work: string; brands: string };
   onOpenCase: (id: string) => void;
   onWork: () => void;
   onBrands: () => void;
-  onRace: () => void;
 }
 
 const external = { target: "_blank", rel: "noreferrer" };
 
-function HomePage({ links, assetUrl, hrefs, onOpenCase, onWork, onBrands, onRace }: HomePageProps) {
+function HomePage({ links, assetUrl, hrefs, onOpenCase, onWork, onBrands }: HomePageProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => startHomeEffects(root.current!), []);
 
@@ -327,42 +324,6 @@ function HomePage({ links, assetUrl, hrefs, onOpenCase, onWork, onBrands, onRace
           </div>
         </section>
       </main>
-
-      <footer className="ft n1" id="contact">
-        <canvas className="bg" aria-hidden="true" />
-        <div className="in">
-          <div className="ctr">
-            <h2>
-              What needs
-              <br />
-              to <span className="tg">make sense?</span>
-            </h2>
-            <p className="av">
-              Open to product design and design engineering roles, freelance or full time.
-            </p>
-            <button type="button" className="pill cp" data-cp aria-live="polite">
-              {links.emailAddress}
-            </button>
-          </div>
-          <div className="bt">
-            <nav className="ln2" aria-label="Elsewhere">
-              <a href={links.linkedin} {...external}>
-                LinkedIn
-              </a>
-              <a href={links.behance} {...external}>
-                Behance
-              </a>
-              <a href={links.github} {...external}>
-                GitHub
-              </a>
-              <a href={hrefs.race} onClick={inApp(onRace)}>
-                Play Design Race
-              </a>
-            </nav>
-            <span className="cr">© 2026 Priti Jani</span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
