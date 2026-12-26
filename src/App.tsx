@@ -39,6 +39,7 @@ import {
 import type { StudyBlock, Persona, CaseStudy } from "./data/content";
 import { playTap } from "./sound";
 import HomePage from "./home/HomePage";
+import SiteFooter from "./SiteFooter";
 import { inApp } from "./inApp";
 import "./site-header.css";
 import {
@@ -4362,16 +4363,16 @@ function BehanceIcon({ className }: { className?: string }) {
   );
 }
 
-function SiteFooter() {
+// The Design Race game, at the end of the About page.
+function RaceSection() {
   return (
-    <footer id="contact" className="footer-dark relative mt-24 scroll-mt-24 overflow-hidden bg-[#05060b] pt-12 text-white sm:mt-32 sm:pt-16">
+    <section
+      id="race"
+      aria-label="Design Race game"
+      className="footer-dark relative mt-24 scroll-mt-20 overflow-hidden bg-[#05060b] py-12 text-white sm:mt-32 sm:py-16"
+    >
       <RaceGame />
-      <div className="relative mx-auto max-w-[72rem] px-4 pb-8 pt-10 sm:px-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
-          &copy;2026 / Priti Jani &middot; All rights reserved
-        </p>
-      </div>
-    </footer>
+    </section>
   );
 }
 
@@ -4589,7 +4590,7 @@ export default function App() {
   };
   // After the next page change, scroll to this section (else top).
   const scrollTarget = useRef<string | null>(
-    route0.page === "about" && window.location.hash === "#contact" ? "contact" : null,
+    route0.page === "about" && window.location.hash === "#race" ? "race" : null,
   );
   const openProjects = (tab: "case" | "creative" | "motion") => {
     setProjectsTab(tab);
@@ -4612,9 +4613,13 @@ export default function App() {
     setPage("about");
     pushRoute({ page: "about" });
   };
-  // The Design Race game lives in the footer of the other pages.
   const goRace = () => {
-    scrollTarget.current = "contact";
+    const game = document.getElementById("race");
+    if (game) {
+      game.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    scrollTarget.current = "race";
     goAbout();
   };
   const goHome = () => {
@@ -4629,12 +4634,13 @@ export default function App() {
     // On page change, jump to the target section (or top). Run after layout
     // settles (double rAF) and bypass CSS smooth-scroll for an instant reset.
     const jump = () => {
+      const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
       const target = scrollTarget.current && document.getElementById(scrollTarget.current);
       if (target) {
         target.scrollIntoView({ behavior: "instant" as ScrollBehavior });
+        lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
         return;
       }
-      const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
       lenis?.scrollTo(0, { immediate: true, force: true });
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     };
@@ -4700,12 +4706,10 @@ export default function App() {
               case: (id) => pathForRoute({ page: "case", caseId: id }),
               work: pathForRoute({ page: "projects", projectsTab: "case" }),
               brands: pathForRoute({ page: "projects", projectsTab: "creative" }),
-              race: pathForRoute({ page: "about" }) + "#contact",
             }}
             onOpenCase={openCase}
             onWork={() => openProjects("case")}
             onBrands={() => openProjects("creative")}
-            onRace={goRace}
           />
         ) : page === "projects" ? (
           <ProjectsPage initialTab={projectsTab} onOpen={openCase} onBack={goHome} />
@@ -4718,7 +4722,12 @@ export default function App() {
         ) : (
           <AboutPage onBack={goHome} />
         )}
-        {page !== "home" && <SiteFooter />}
+        {page === "about" && <RaceSection />}
+        <SiteFooter
+          links={links}
+          raceHref={pathForRoute({ page: "about" }) + "#race"}
+          onRace={goRace}
+        />
       </div>
       {page !== "home" && <FloatingAsk />}
     </div>

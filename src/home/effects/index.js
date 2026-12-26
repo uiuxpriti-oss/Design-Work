@@ -6,8 +6,8 @@ import { awards } from "./awards.js";
 import { brands } from "./brands.js";
 import { footer } from "./footer.js";
 
-// Starts every effect on the home page. Returns a function that stops them all.
-export function startHomeEffects(root) {
+// Runs `start` with a kit of helpers for `root`. Returns a function that stops everything it started.
+function run(root, start) {
   const off = [];
   let alive = true;
   const kit = {
@@ -46,16 +46,22 @@ export function startHomeEffects(root) {
     },
   };
 
-  hero(kit);
-  work(kit.one(".wk"), kit);
-  approach(kit.one(".hw"), kit);
-  skills(kit.one(".wh"), kit);
-  awards(kit.one(".aw"), kit);
-  brands(kit.one(".wall"), kit);
-  footer(kit.one(".ft"), kit);
+  start(kit);
 
   return () => {
     alive = false;
     off.forEach((f) => f());
   };
 }
+
+export const startHomeEffects = (root) =>
+  run(root, (kit) => {
+    hero(kit);
+    work(kit.one(".wk"), kit);
+    approach(kit.one(".hw"), kit);
+    skills(kit.one(".wh"), kit);
+    awards(kit.one(".aw"), kit);
+    brands(kit.one(".wall"), kit);
+  });
+
+export const startFooterEffects = (root) => run(root, (kit) => footer(kit.one(".ft"), kit));
