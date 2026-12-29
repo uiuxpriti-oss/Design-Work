@@ -5,6 +5,8 @@ import { skills } from "./skills.js";
 import { awards } from "./awards.js";
 import { brands } from "./brands.js";
 import { footer } from "./footer.js";
+import { cases } from "./cases.js";
+import { playground } from "./playground.js";
 
 // Runs `start` with a kit of helpers for `root`. Returns a function that stops everything it started.
 function run(root, start) {
@@ -65,3 +67,23 @@ export const startHomeEffects = (root) =>
   });
 
 export const startFooterEffects = (root) => run(root, (kit) => footer(kit.one(".ft"), kit));
+
+// The focus outline is for people moving with the Tab key, never after a click.
+const outlineOnTab = (sec, { on }) => {
+  on(window, "keydown", (e) => e.key === "Tab" && sec.classList.add("by-tab"));
+  on(window, "pointerdown", () => sec.classList.remove("by-tab"));
+};
+
+export const startCasesEffects = (root) =>
+  run(root, (kit) => {
+    const sec = kit.one(".cq");
+    outlineOnTab(sec, kit);
+    cases(sec, kit);
+  });
+
+export const startPlaygroundEffects = (root) =>
+  run(root, (kit) => {
+    const sec = kit.one(".pg");
+    outlineOnTab(sec, kit);
+    playground(sec, kit);
+  });

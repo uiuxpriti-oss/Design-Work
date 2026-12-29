@@ -98,15 +98,15 @@ interface HomePageProps {
   /** Turns a path under /public into a URL that works on every host. */
   assetUrl: (path: string) => string;
   /** Page addresses, so links can be opened in a new tab and read by search engines. */
-  hrefs: { case: (id: string) => string; work: string; brands: string };
+  hrefs: { case: (id: string) => string; cases: string; brands: string };
   onOpenCase: (id: string) => void;
-  onWork: () => void;
+  onCases: () => void;
   onBrands: () => void;
 }
 
 const external = { target: "_blank", rel: "noreferrer" };
 
-function HomePage({ links, assetUrl, hrefs, onOpenCase, onWork, onBrands }: HomePageProps) {
+function HomePage({ links, assetUrl, hrefs, onOpenCase, onCases, onBrands }: HomePageProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => startHomeEffects(root.current!), []);
 
@@ -210,7 +210,7 @@ function HomePage({ links, assetUrl, hrefs, onOpenCase, onWork, onBrands }: Home
               ))}
             </div>
           </div>
-          <ViewAll href={hrefs.work} label="View all work" go={onWork} />
+          <ViewAll href={hrefs.cases} label="View all case studies" go={onCases} />
         </section>
 
         <section id="process" className="hw">

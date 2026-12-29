@@ -14,8 +14,6 @@ import {
   ArrowRight,
   ArrowLeft,
   ArrowUp,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   Check,
   X,
@@ -23,22 +21,23 @@ import {
   Sun,
   Moon,
   Image as ImageIcon,
-  Play,
   Lock,
   Github,
   Linkedin,
+  Mail,
 } from "lucide-react";
 
 import {
   projects,
   caseStudies,
-  creatives,
-  motionWork,
   links,
 } from "./data/content";
 import type { StudyBlock, Persona, CaseStudy } from "./data/content";
 import { playTap } from "./sound";
 import HomePage from "./home/HomePage";
+import CaseStudiesPage from "./work/CaseStudiesPage";
+import PlaygroundPage from "./work/PlaygroundPage";
+import type { Kind } from "./work/data";
 import SiteFooter from "./SiteFooter";
 import { inApp } from "./inApp";
 import "./site-header.css";
@@ -308,15 +307,17 @@ function ThemeToggle({ className }: { className: string }) {
   );
 }
 
-// The header on every page. On the home page, Work and Contact scroll to their sections.
+// The header on every page. On the home page, Contact scrolls to its section.
 function Header({
   page,
   onHome,
+  onCases,
   onWork,
   onAbout,
 }: {
-  page: "home" | "projects" | "about" | "case";
+  page: Route["page"];
   onHome: () => void;
+  onCases: () => void;
   onWork: () => void;
   onAbout: () => void;
 }) {
@@ -329,6 +330,13 @@ function Header({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const homePath = pathForRoute({ page: "home" });
+  // Phones have no room for the word, so they show an envelope.
+  const contact = (
+    <>
+      <span>Contact</span>
+      <Mail aria-hidden="true" />
+    </>
+  );
   return (
     <header
       className={`site-header ${home ? "is-home" : ""} ${page === "case" && scrolled ? "is-reading" : ""}`}
@@ -347,17 +355,20 @@ function Header({
             >
               Home
             </a>
-            {home ? (
-              <a href="#work">Work</a>
-            ) : (
-              <a
-                href={pathForRoute({ page: "projects", projectsTab: "case" })}
-                onClick={inApp(onWork)}
-                aria-current={page === "about" ? undefined : page === "case" ? "true" : "page"}
-              >
-                Work
-              </a>
-            )}
+            <a
+              href={pathForRoute({ page: "cases" })}
+              onClick={inApp(onCases)}
+              aria-current={page === "cases" ? "page" : page === "case" ? "true" : undefined}
+            >
+              Case studies
+            </a>
+            <a
+              href={pathForRoute({ page: "work", kind: "" })}
+              onClick={inApp(onWork)}
+              aria-current={page === "work" ? "page" : undefined}
+            >
+              Work
+            </a>
             <a
               href={pathForRoute({ page: "about" })}
               onClick={inApp(onAbout)}
@@ -373,10 +384,10 @@ function Header({
         </a>
         {home ? (
           <a className="sh-pill sh-contact" href="#contact">
-            Contact
+            {contact}
           </a>
         ) : (
-          <ContactButton className="sh-pill sh-contact">Contact</ContactButton>
+          <ContactButton className="sh-pill sh-contact">{contact}</ContactButton>
         )}
       </div>
     </header>
@@ -456,527 +467,6 @@ function StartupSplash({ phase, onPhase }: { phase: SplashPhase; onPhase: (p: Sp
   );
 }
 
-function LockFillIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path
-        fillRule="evenodd"
-        d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25V9H6a2.5 2.5 0 0 0-2.5 2.5v8A2.5 2.5 0 0 0 6 22h12a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 18 9h-.75V6.75A5.25 5.25 0 0 0 12 1.5Zm3.25 7.5V6.75a3.25 3.25 0 0 0-6.5 0V9h6.5Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
-
-// Sticky stack: each card pins under the header and the one it covers scales down and dims
-// as the next card slides over it. Desktop only; reduced-motion users get plain cards.
-function CaseStack({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const cards = [...root.querySelectorAll<HTMLElement>("[data-stack-card]")];
-      cards.forEach((el, i) => {
-        const next = cards[i + 1];
-        let p = 0;
-        if (next && window.innerWidth > 767) {
-          const r = el.getBoundingClientRect();
-          p = Math.min(1, Math.max(0, (r.top + r.height - next.getBoundingClientRect().top) / r.height));
-        }
-        el.style.transform = p ? `scale(${1 - p * 0.08})` : "";
-        el.style.filter = p ? `brightness(${1 - p * 0.4})` : "";
-      });
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-  return (
-    <div ref={ref} className={className}>
-      {children}
-    </div>
-  );
-}
-
-const CARD_MIN_H = "clamp(240px, calc((100vh - 250px) / 1.5), 460px)";
-
-function ProjectCard({
-  project,
-  onOpen,
-  flip = false,
-}: {
-  project: (typeof projects)[number];
-  onOpen: (id: string) => void;
-  flip?: boolean;
-}) {
-  const [imgOk, setImgOk] = useState(true);
-  const locked = !!PROTECTED_CASES[project.id] && !isUnlocked(project.id);
-  return (
-    <article
-      id={project.id}
-      data-stack-card
-      className="scroll-mt-24 origin-top will-change-transform md:sticky md:top-[88px]"
-    >
-      <button
-        type="button"
-        onClick={() => onOpen(project.id)}
-        aria-label={`Open ${project.title} case study`}
-        className="group grid w-full gap-2 rounded-[30px] border border-[#efeff1] bg-[#f7f7f8] p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 focus-visible:ring-offset-4 focus-visible:ring-offset-background dark:border-white/10 dark:bg-white/[0.05] md:grid-cols-2"
-      >
-        {/* Text panel — category, headline, description and pill */}
-        <div
-          className={`flex flex-col gap-3 rounded-[24px] bg-white px-7 pb-7 pt-8 sm:px-9 dark:bg-card ${flip ? "md:order-none" : "md:order-last"}`}
-          style={{ minHeight: CARD_MIN_H }}
-        >
-          <span className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#8a8a93] dark:text-muted-foreground">
-            {project.title}
-          </span>
-          <h3 className="text-pretty text-[22px] font-medium leading-[1.32] tracking-[-0.018em] text-[#18181b] sm:text-[24px] dark:text-foreground">
-            {project.headline ?? project.description}
-          </h3>
-          {project.headline && (
-            <p className="text-pretty text-[15px] leading-[1.65] text-[#71717a] dark:text-muted-foreground">
-              {project.description}
-            </p>
-          )}
-          <span className="min-h-3 flex-1" />
-          <span className="inline-flex h-[42px] w-fit items-center gap-2 rounded-full border border-[#dbe4ff] bg-[#eff4ff] px-[18px] text-sm font-medium text-[#1e3a8a] transition-colors duration-200 group-hover:bg-[#e2eaff] dark:border-blue-300/25 dark:bg-blue-300/10 dark:text-blue-200 dark:group-hover:bg-blue-300/20">
-            {locked && <LockFillIcon className="h-3.5 w-3.5" />}
-            {locked ? "Unlock case study" : (project.tag ?? "Case study")}
-          </span>
-        </div>
-        {/* Media panel — image zooms on hover; locked work blurs and shows the lock on hover */}
-        <div
-          className={`group/img relative order-first overflow-hidden rounded-[24px] bg-[#120d3a] ${flip ? "md:order-last" : "md:order-first"}`}
-          style={{ minHeight: CARD_MIN_H }}
-        >
-          {project.image && imgOk ? (
-            <img
-              src={project.image}
-              alt={project.title}
-              loading="lazy"
-              onError={() => setImgOk(false)}
-              className={`absolute inset-0 h-full w-full scale-[1.04] object-cover transition-[transform,filter] duration-[800ms] ease-out group-hover:scale-[1.08] ${
-                locked ? "group-hover:blur-[22px]" : ""
-              }`}
-            />
-          ) : (
-            <div
-              className={`absolute inset-0 bg-gradient-to-br ${project.gradient} transition-transform duration-[800ms] ease-out group-hover:scale-105 ${
-                locked ? "group-hover:blur-[22px]" : ""
-              }`}
-              aria-label={project.title}
-            />
-          )}
-          {locked && (
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[rgba(10,8,20,0.25)] text-white opacity-0 transition-opacity duration-[350ms] group-hover:opacity-100">
-              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-blue-900 shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
-                <LockFillIcon className="h-7 w-7" />
-              </span>
-              <span className="rounded-full bg-[rgba(10,10,14,0.8)] px-3.5 py-1.5 text-[13px] font-medium">
-                Password protected
-              </span>
-            </div>
-          )}
-        </div>
-      </button>
-    </article>
-  );
-}
-
-function CreativeGridCard({
-  creative,
-  onOpen,
-}: {
-  creative: (typeof creatives)[number];
-  onOpen: (c: (typeof creatives)[number]) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(creative)}
-      aria-label={`View ${creative.name}`}
-      className={`group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br ${creative.gradient} text-left ring-1 ring-border transition-transform duration-300 hover:-translate-y-1`}
-    >
-      {creative.image ? (
-        <img
-          src={creative.image}
-          alt={creative.name}
-          loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover ${creative.center ? "object-center" : "object-top"} transition-transform duration-500 group-hover:scale-[1.04]`}
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -top-10 select-none text-[160px] font-bold leading-none text-foreground/[0.06]"
-        >
-          {creative.name[0]}
-        </span>
-      )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-      <ArrowUpRight
-        className="absolute right-5 top-5 h-4 w-4 text-white/80 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-        aria-hidden="true"
-      />
-      <div className="absolute inset-x-0 bottom-0 flex flex-col p-6">
-        <p className="font-medium text-white">{creative.name}</p>
-        <p className="text-[13px] text-white/70">{creative.category}</p>
-      </div>
-    </button>
-  );
-}
-
-// Click-to-load YouTube player: shows the thumbnail first (fast, no tracking until played).
-function YouTubeEmbed({ id, title, poster, onPlay }: { id: string; title: string; poster?: string; onPlay: () => void }) {
-  const [thumb, setThumb] = useState<"maxresdefault" | "hqdefault">("maxresdefault");
-  const [thumbFailed, setThumbFailed] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={onPlay}
-      aria-label={`Play ${title}`}
-      className="group relative block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-    >
-      {/* Gradient shows while the thumbnail loads, or if YouTube can't be reached. */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-violet-600 via-indigo-700 to-slate-900"
-      />
-      {poster ? (
-        <img
-          src={assetUrl(poster)}
-          alt=""
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-      ) : (
-        !thumbFailed && (
-          <img
-            src={`https://i.ytimg.com/vi/${id}/${thumb}.jpg`}
-            alt=""
-            loading="lazy"
-            onLoad={(e) => {
-              // YouTube serves a tiny grey placeholder (120px wide) when maxres doesn't exist.
-              if (thumb === "maxresdefault" && e.currentTarget.naturalWidth <= 120) setThumb("hqdefault");
-            }}
-            onError={() => (thumb === "maxresdefault" ? setThumb("hqdefault") : setThumbFailed(true))}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        )
-      )}
-      <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
-        <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xl transition-transform group-hover:scale-105">
-          <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden="true" />
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function VideoLightbox({ item, onClose }: { item: (typeof motionWork)[number]; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
-    lenis?.stop();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      lenis?.start();
-    };
-  }, [onClose]);
-  const frame = item.vertical
-    ? "aspect-[9/16] h-[min(86vh,52rem)] max-w-[92vw]"
-    : item.square
-      ? "aspect-square h-[min(84vh,46rem)] max-w-[92vw]"
-      : "aspect-video w-[min(92vw,70rem)] max-h-[82vh]";
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={item.title}
-      onClick={onClose}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-black/85 p-4 backdrop-blur-sm sm:p-8"
-    >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close video"
-        className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/40"
-      >
-        <X className="h-5 w-5" aria-hidden="true" />
-      </button>
-      <div onClick={(e) => e.stopPropagation()} className={`overflow-hidden rounded-2xl bg-black shadow-2xl ${frame}`}>
-        {item.youtube ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${item.youtube}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-            title={item.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-            className="h-full w-full border-0"
-          />
-        ) : item.src ? (
-          <video src={assetUrl(item.src)} poster={item.poster ? assetUrl(item.poster) : undefined} controls autoPlay playsInline className="h-full w-full object-contain" />
-        ) : null}
-      </div>
-      <p className="text-center text-sm text-white/85">
-        <span className="font-semibold text-white">{item.title}</span>
-        <span className="mx-1.5 text-white/40">·</span>
-        {item.category}
-      </p>
-    </div>
-  );
-}
-
-// Plays a Lottie JSON in a square tile. The player is loaded on demand so it stays out of the main bundle.
-function LottieTile({ src, label }: { src: string; label: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    let anim: { destroy: () => void } | null = null;
-    let cancelled = false;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    import("lottie-web/build/player/lottie_light").then((m) => {
-      if (cancelled) return;
-      anim = m.default.loadAnimation({ container: el, renderer: "svg", loop: true, autoplay: !reduce, path: assetUrl(src) });
-    });
-    return () => { cancelled = true; anim?.destroy(); };
-  }, [src]);
-  return <div ref={box} role="img" aria-label={label} className="h-full w-full p-[22%]" />;
-}
-
-function MotionGrid() {
-  const [open, setOpen] = useState<(typeof motionWork)[number] | null>(null);
-  if (motionWork.length === 0) {
-    return (
-      <section className="flex min-h-[18rem] flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-foreground/[0.06] text-foreground">
-          <Play className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <p className="text-lg font-semibold tracking-tight">Animation &amp; video, coming soon</p>
-        <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-          Motion studies, prototypes and short videos will live here.
-        </p>
-      </section>
-    );
-  }
-  const isMicro = (m: (typeof motionWork)[number]) => Boolean(m.image || m.loop || m.lottie);
-  const videos = motionWork.filter((m) => !isMicro(m));
-  const micro = motionWork.filter(isMicro);
-  // One wide + one portrait video sit side by side with players of equal height;
-  // any further videos (e.g. a square one) go in a row below.
-  const wide = videos.find((v) => !v.vertical && !v.square);
-  const tall = videos.find((v) => v.vertical);
-  const square = videos.find((v) => v.square);
-  const side = tall ?? square;
-  const paired = Boolean(wide && side);
-  const pairRow = paired ? [wide!, side!] : videos;
-  const extras = paired ? videos.filter((v) => v !== wide && v !== side) : [];
-
-  const videoCard = (m: (typeof motionWork)[number]) => (
-    <figure key={m.title} className="flex flex-col overflow-hidden rounded-3xl bg-[#FAFBFC] p-2.5 dark:bg-white/[0.05]">
-      <div
-        className={`overflow-hidden rounded-[20px] bg-black ${
-          m.vertical
-            ? "mx-auto aspect-[9/16] w-full max-w-[19rem] lg:max-w-none"
-            : m.square
-              ? "aspect-square w-full"
-              : paired && tall
-              ? "aspect-video w-full lg:aspect-auto lg:h-[28rem]"
-              : "aspect-video w-full"
-        }`}
-      >
-        {m.youtube ? (
-          <YouTubeEmbed id={m.youtube} title={m.title} poster={m.poster} onPlay={() => setOpen(m)} />
-        ) : m.src ? (
-          <button
-            type="button"
-            onClick={() => setOpen(m)}
-            aria-label={`Play ${m.title}`}
-            className="group relative block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-          >
-            {m.poster && (
-              <img src={assetUrl(m.poster)} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            )}
-            <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
-              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xl transition-transform group-hover:scale-105">
-                <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden="true" />
-              </span>
-            </span>
-          </button>
-        ) : (
-          <a
-            href={m.href}
-            target="_blank"
-            rel="noreferrer"
-            className="group relative block h-full w-full"
-            aria-label={`Watch ${m.title}`}
-          >
-            {m.poster && (
-              <img src={assetUrl(m.poster)} alt="" className="h-full w-full object-cover" loading="lazy" />
-            )}
-            <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/35">
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-xl">
-                <Play className="h-6 w-6 translate-x-0.5 fill-current" aria-hidden="true" />
-              </span>
-            </span>
-          </a>
-        )}
-      </div>
-      <figcaption className="px-3 pb-2 pt-4">
-        <p className="text-[16px] font-semibold tracking-tight text-foreground">{m.title}</p>
-        <p className="mt-0.5 text-[14px] text-muted-foreground">{m.category}</p>
-        {m.description && (
-          <p className="mt-2 text-[14px] leading-relaxed text-foreground/70">{m.description}</p>
-        )}
-      </figcaption>
-    </figure>
-  );
-
-  return (
-    <div className="space-y-14">
-      {videos.length > 0 && (
-        <section
-          className={`grid grid-cols-1 gap-6 ${
-            paired ? (tall ? "lg:grid-cols-[minmax(0,1fr)_17rem]" : "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]") : "sm:grid-cols-2"
-          }`}
-        >
-          {pairRow.map(videoCard)}
-        </section>
-      )}
-      {extras.length > 0 && (
-        <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">{extras.map(videoCard)}</section>
-      )}
-      {micro.length > 0 && (
-        <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
-          {micro.map((m) => (
-            <div key={m.title} className="aspect-square w-full overflow-hidden rounded-3xl border border-slate-100 bg-white">
-              {m.lottie ? (
-                <LottieTile src={m.lottie} label={`${m.title}: ${m.category}`} />
-              ) : m.loop ? (
-                <video
-                  src={assetUrl(m.loop)}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="metadata"
-                  aria-label={`${m.title}: ${m.category}`}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <img
-                  src={assetUrl(m.image!)}
-                  alt={`${m.title}: ${m.category}`}
-                  loading="lazy"
-                  className={`h-full w-full object-cover ${m.image!.endsWith("ai-sparkle.webp") ? "sparkle-breathe" : ""}`}
-                />
-              )}
-            </div>
-          ))}
-        </section>
-      )}
-      {open && <VideoLightbox item={open} onClose={() => setOpen(null)} />}
-    </div>
-  );
-}
-
-function ProjectsPage({
-  initialTab,
-  onOpen,
-  onBack,
-}: {
-  initialTab: "case" | "creative" | "motion";
-  onOpen: (id: string) => void;
-  onBack: () => void;
-}) {
-  const [tab, setTab] = useState<"case" | "creative" | "motion">(initialTab);
-  const [creativeOpen, setCreativeOpen] = useState<
-    (typeof creatives)[number] | null
-  >(null);
-  const TABS = [
-    { id: "case", label: "Case Studies" },
-    { id: "creative", label: "Creatives" },
-    { id: "motion", label: "Animation / Video" },
-  ] as const;
-  return (
-    <>
-      <main className="mx-auto max-w-[72rem] px-6 pb-14 sm:pb-32">
-        <section className="pt-10 pb-8">
-          <button
-            type="button"
-            onClick={onBack}
-            className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:hidden"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
-          </button>
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            All Work
-          </p>
-          <div className="mt-6 inline-flex items-center gap-1 rounded-full bg-[#FAFBFC] p-1 text-sm dark:bg-foreground/[0.06]">
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`rounded-full px-4 py-1.5 font-medium transition-colors ${
-                  tab === t.id
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </section>
-        {tab === "case" ? (
-          <section id="case-studies">
-            <CaseStack className="flex flex-col gap-6">
-              {projects.map((project, i) => (
-                <ProjectCard key={project.id} project={project} onOpen={onOpen} flip={i % 2 === 1} />
-              ))}
-            </CaseStack>
-          </section>
-        ) : tab === "motion" ? (
-          <MotionGrid />
-        ) : (
-          <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {creatives.map((creative, i) => (
-              <CreativeGridCard
-                key={i}
-                creative={creative}
-                onOpen={setCreativeOpen}
-              />
-            ))}
-          </section>
-        )}
-      </main>
-      {creativeOpen && (
-        <CreativeLightbox
-          item={creativeOpen}
-          onClose={() => setCreativeOpen(null)}
-        />
-      )}
-    </>
-  );
-}
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 // Process cards cycle through our blue palette: navy, soft blue, outlined white, bright blue.
@@ -2957,7 +2447,7 @@ function FloatingBack({ onBack }: { onBack: () => void }) {
         <button
           type="button"
           onClick={onBack}
-          aria-label="Back to all work"
+          aria-label="Back to all case studies"
           className={`group pointer-events-auto inline-flex items-center gap-2 rounded-full border border-border bg-background/90 px-4 py-2.5 text-sm font-medium text-foreground shadow-lg backdrop-blur-sm outline-none transition-all duration-300 ease-out hover:bg-card active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/25 ${
             show
               ? "translate-x-0 opacity-100"
@@ -3525,111 +3015,6 @@ function CaseStudyPage({
         />
       </button>
     </main>
-  );
-}
-
-function CreativeLightbox({
-  item,
-  onClose,
-}: {
-  item: (typeof creatives)[number];
-  onClose: () => void;
-}) {
-  const startIdx = Math.max(
-    0,
-    creatives.findIndex((c) => c === item),
-  );
-  const [idx, setIdx] = useState(startIdx);
-  const go = (d: number) =>
-    setIdx((i) => (i + d + creatives.length) % creatives.length);
-  const current = creatives[idx];
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowLeft") go(-1);
-      else if (e.key === "ArrowRight") go(1);
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
-    lenis?.stop();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      lenis?.start();
-    };
-  }, [onClose]);
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${current.name} preview`}
-      onClick={onClose}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-black/80 p-4 backdrop-blur-sm sm:p-8"
-    >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close preview"
-        className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/40"
-      >
-        <X className="h-5 w-5" aria-hidden="true" />
-      </button>
-
-      {/* Prev / next arrows — fixed in the margin, outside the image */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          go(-1);
-        }}
-        aria-label="Previous creative"
-        className="absolute left-2 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/40 sm:left-5 sm:h-11 sm:w-11"
-      >
-        <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          go(1);
-        }}
-        aria-label="Next creative"
-        className="absolute right-2 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/40 sm:right-5 sm:h-11 sm:w-11"
-      >
-        <ChevronRight className="h-6 w-6" aria-hidden="true" />
-      </button>
-      {current.image && (
-        <img
-          key={current.image}
-          src={assetUrl(current.image)}
-          alt={current.name}
-          onClick={(e) => e.stopPropagation()}
-          className="max-h-[78vh] max-w-[calc(100vw-7rem)] rounded-lg object-contain shadow-2xl sm:max-w-[calc(100vw-9rem)]"
-        />
-      )}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-sm text-white/80"
-      >
-        <span className="font-semibold text-white">{current.name}</span>
-        <span className="text-white/40">·</span>
-        <span>{current.category}</span>
-        <a
-          href={links.behance}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="ml-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 font-medium text-white transition-colors hover:bg-white/20"
-        >
-          View on Behance
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
-      </div>
-    </div>
   );
 }
 
@@ -4508,17 +3893,16 @@ const assetUrl = (p: string) =>
 
 type Route =
   | { page: "home" }
-  | { page: "projects"; projectsTab: "case" | "creative" | "motion" }
+  | { page: "cases" }
+  | { page: "work"; kind: Kind | "" }
   | { page: "about" }
   | { page: "case"; caseId: string };
 
 function pathForRoute(r: Route): string {
   if (r.page === "about") return ROUTE_BASE + "about";
-  if (r.page === "projects")
-    return (
-      ROUTE_BASE +
-      (r.projectsTab === "creative" ? "creatives" : r.projectsTab === "motion" ? "animation" : "work")
-    );
+  if (r.page === "cases") return ROUTE_BASE + "case-studies";
+  if (r.page === "work")
+    return ROUTE_BASE + (r.kind === "art" ? "creatives" : r.kind === "motion" ? "animation" : "work");
   if (r.page === "case") return ROUTE_BASE + "work/" + slugForId(r.caseId);
   return ROUTE_BASE;
 }
@@ -4534,10 +3918,11 @@ function routeFromPath(): Route {
       const id = idForSlug(seg[1]);
       if (projects.some((pr) => pr.id === id)) return { page: "case", caseId: id };
     }
-    return { page: "projects", projectsTab: "case" };
+    return { page: "work", kind: "" };
   }
-  if (seg[0] === "creatives") return { page: "projects", projectsTab: "creative" };
-  if (seg[0] === "animation") return { page: "projects", projectsTab: "motion" };
+  if (seg[0] === "case-studies") return { page: "cases" };
+  if (seg[0] === "creatives") return { page: "work", kind: "art" };
+  if (seg[0] === "animation") return { page: "work", kind: "motion" };
   if (seg[0] === "about") return { page: "about" };
   return { page: "home" };
 }
@@ -4573,12 +3958,9 @@ export default function App() {
   const [route0] = useState(routeFromPath);
   // The start-up window only plays when the site opens on the home page.
   const [splash, setSplash] = useState<SplashPhase>(() => (routeFromPath().page === "home" ? "show" : "done"));
-  const [page, setPage] = useState<"home" | "projects" | "about" | "case">(
-    route0.page,
-  );
-  const [projectsTab, setProjectsTab] = useState<"case" | "creative" | "motion">(
-    route0.page === "projects" ? route0.projectsTab : "case",
-  );
+  const [page, setPage] = useState<Route["page"]>(route0.page);
+  // The filter the Work page opens with.
+  const [workKind, setWorkKind] = useState<Kind | "">(route0.page === "work" ? route0.kind : "");
   const [caseId, setCaseId] = useState<string | null>(
     route0.page === "case" ? route0.caseId : null,
   );
@@ -4592,10 +3974,14 @@ export default function App() {
   const scrollTarget = useRef<string | null>(
     route0.page === "about" && window.location.hash === "#race" ? "race" : null,
   );
-  const openProjects = (tab: "case" | "creative" | "motion") => {
-    setProjectsTab(tab);
-    setPage("projects");
-    pushRoute({ page: "projects", projectsTab: tab });
+  const goCases = () => {
+    setPage("cases");
+    pushRoute({ page: "cases" });
+  };
+  const goWork = (kind: Kind | "") => {
+    setWorkKind(kind);
+    setPage("work");
+    pushRoute({ page: "work", kind });
   };
   const openCase = (id: string) => {
     setCaseId(id);
@@ -4667,7 +4053,7 @@ export default function App() {
       const r = routeFromPath();
       scrollTarget.current = null;
       setPage(r.page);
-      if (r.page === "projects") setProjectsTab(r.projectsTab);
+      if (r.page === "work") setWorkKind(r.kind);
       if (r.page === "case") setCaseId(r.caseId);
     };
     window.addEventListener("popstate", onPop);
@@ -4679,7 +4065,9 @@ export default function App() {
     if (page === "case" && caseId) {
       const pr = projects.find((p) => p.id === caseId);
       if (pr) t = `${pr.title}: Case Study · Priti Jani`;
-    } else if (page === "projects") {
+    } else if (page === "cases") {
+      t = "Case studies: Priti Jani";
+    } else if (page === "work") {
       t = "Work: Priti Jani";
     } else if (page === "about") {
       t = "About: Priti Jani";
@@ -4695,7 +4083,8 @@ export default function App() {
         <Header
           page={page}
           onHome={goHome}
-          onWork={() => openProjects("case")}
+          onCases={goCases}
+          onWork={() => goWork("")}
           onAbout={goAbout}
         />
         {page === "home" ? (
@@ -4704,19 +4093,30 @@ export default function App() {
             assetUrl={assetUrl}
             hrefs={{
               case: (id) => pathForRoute({ page: "case", caseId: id }),
-              work: pathForRoute({ page: "projects", projectsTab: "case" }),
-              brands: pathForRoute({ page: "projects", projectsTab: "creative" }),
+              cases: pathForRoute({ page: "cases" }),
+              brands: pathForRoute({ page: "work", kind: "art" }),
             }}
             onOpenCase={openCase}
-            onWork={() => openProjects("case")}
-            onBrands={() => openProjects("creative")}
+            onCases={goCases}
+            onBrands={() => goWork("art")}
           />
-        ) : page === "projects" ? (
-          <ProjectsPage initialTab={projectsTab} onOpen={openCase} onBack={goHome} />
+        ) : page === "cases" ? (
+          <CaseStudiesPage
+            assetUrl={assetUrl}
+            hrefs={{
+              case: (id) => pathForRoute({ page: "case", caseId: id }),
+              playground: pathForRoute({ page: "work", kind: "" }),
+            }}
+            isLocked={(id) => !isUnlocked(id)}
+            onOpenCase={openCase}
+            onPlayground={() => goWork("")}
+          />
+        ) : page === "work" ? (
+          <PlaygroundPage key={workKind} kind={workKind} assetUrl={assetUrl} />
         ) : page === "case" && caseId ? (
           <CaseStudyPage
             id={caseId}
-            onBack={() => openProjects("case")}
+            onBack={goCases}
             onOpen={openCase}
           />
         ) : (
