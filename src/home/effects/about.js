@@ -1,15 +1,26 @@
-// The photo on the About page: the camera takes you to the next one, and the things around it follow the pointer.
-export function photo(sec, { all, one, on, still, clamp, loop }) {
+// The film on the About page plays in view. The camera takes a picture: the film stops there, and goes on with the next click.
+export function photo(sec, { one, on, off, still, clamp, loop }) {
   const box = one(".ab-photo", sec);
-  const photos = all("img", box);
-  let at = 0;
-  on(one(".ab-camera", sec), "click", () => {
-    photos[at].classList.remove("is-on");
-    photos[at].setAttribute("aria-hidden", "true");
-    at = (at + 1) % photos.length;
-    photos[at].classList.add("is-on");
-    photos[at].removeAttribute("aria-hidden");
-    if (still) return;
+  const film = one("video", box);
+  const camera = one(".ab-camera", sec);
+  let held = still;
+  let seen = false;
+  const update = () => {
+    if (seen && !held) film.play().catch(() => {});
+    else film.pause();
+    camera.setAttribute("aria-label", held ? "Play the film" : "Pause the film");
+  };
+  update();
+  const view = new IntersectionObserver((r) => {
+    seen = r[0].isIntersecting;
+    update();
+  });
+  view.observe(box);
+  off.push(() => view.disconnect());
+  on(camera, "click", () => {
+    held = !held;
+    update();
+    if (still || !held) return;
     box.classList.remove("is-flash");
     void box.offsetWidth;
     box.classList.add("is-flash");
