@@ -86,7 +86,7 @@
 /* The logo. While the page scrolls it sits smaller on its own glass circle. */
 .sh-logo {
   position: absolute;
-  left: max(24px, 50vw - 696px);
+  left: max(24px, 50% - 696px);
   top: 18px;
   display: grid;
   place-items: center;
@@ -121,15 +121,42 @@
 .site-header[data-scrolled] .sh-logo svg {
   scale: 0.6;
 }
-.sh-resume {
+.sh-side {
   position: absolute;
-  right: max(24px, 50vw - 696px);
+  right: max(24px, 50% - 696px);
   top: 18px;
+  display: flex;
+  gap: 8px;
+}
+.sh-resume {
+  position: relative;
   height: 40px;
   padding: 0 18px;
   border-radius: 999px;
   font-size: 14.5px;
   font-weight: 500;
+}
+.sh-ask:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 17px 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
+  color: #fff;
+  font-size: 14.5px;
+}
+.sh-ask .ask-spark {
+  transition: rotate 0.6s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+.sh-ask:hover .ask-spark {
+  rotate: 90deg;
+}
+/* A blue button would disappear on the blue hero */
+:root[data-hero-top="1"] .site-header.is-home .sh-ask {
+  background: #fff;
+  color: #1e3a8a;
 }
 .sh-wrap {
   --row: 40px;
@@ -327,9 +354,15 @@
   .sh-more :is(a, button) {
     min-height: 44px;
   }
-  .sh-resume {
+  .sh-side {
     right: 16px;
     top: 16px;
+  }
+  /* On a phone the button floats at the bottom instead, see ask.css */
+  .sh-ask:not([hidden]) {
+    display: none;
+  }
+  .sh-resume {
     height: 44px;
     padding: 0 15px;
   }
@@ -342,8 +375,10 @@
   .sh-row :is(a, button) {
     width: 36px;
   }
-  .sh-resume {
+  .sh-side {
     right: 10px;
+  }
+  .sh-resume {
     padding: 0 12px;
   }
 }

@@ -33,6 +33,7 @@ import PlaygroundPage from "./work/PlaygroundPage";
 import type { Kind } from "./work/data";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import AskPriti from "./ask/AskPriti";
 import {
   FigmaLogo,
   FramerLogo,
@@ -3642,6 +3643,7 @@ export default function App() {
   // The start-up window only plays when the site opens on the home page.
   const [splash, setSplash] = useState<SplashPhase>(() => (routeFromPath().page === "home" ? "show" : "done"));
   const [page, setPage] = useState<Route["page"]>(route0.page);
+  const [asking, setAsking] = useState(false);
   // The filter the Work page opens with.
   const [workKind, setWorkKind] = useState<Kind | "">(route0.page === "work" ? route0.kind : "");
   const [caseId, setCaseId] = useState<string | null>(
@@ -3762,7 +3764,7 @@ export default function App() {
       <StartupSplash phase={splash} onPhase={setSplash} />
       <CursorDots />
       <SlowNetBanner />
-      <div>
+      <div className="ask-page">
         <SiteHeader
           page={page}
           assetUrl={assetUrl}
@@ -3777,6 +3779,8 @@ export default function App() {
           onCases={goCases}
           onWork={() => goWork("")}
           onAbout={goAbout}
+          asking={asking}
+          onAsk={() => setAsking(true)}
         />
         {page === "home" ? (
           <HomePage
@@ -3821,6 +3825,7 @@ export default function App() {
         />
       </div>
       {page !== "home" && <FloatingAsk />}
+      <AskPriti open={asking} onOpen={() => setAsking(true)} onClose={() => setAsking(false)} />
     </div>
   );
 }

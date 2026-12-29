@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Spark } from "./ask/AskPriti";
 import { startHeaderEffects } from "./home/effects/index.js";
 import { inApp } from "./inApp";
 import ResumePanel from "./ResumePanel";
@@ -59,6 +60,9 @@ interface SiteHeaderProps {
   onCases: () => void;
   onWork: () => void;
   onAbout: () => void;
+  /** The Ask Priti chat. Its button hides while the chat is open. */
+  asking: boolean;
+  onAsk: () => void;
 }
 
 /** The header on every page: name, icon menu and resume. */
@@ -71,6 +75,8 @@ export default function SiteHeader({
   onCases,
   onWork,
   onAbout,
+  asking,
+  onAsk,
 }: SiteHeaderProps) {
   const root = useRef<HTMLElement>(null);
   const dock = useRef<HTMLDivElement>(null);
@@ -203,15 +209,27 @@ export default function SiteHeader({
             <span />
           </div>
         </div>
-        <button
-          ref={resume}
-          type="button"
-          className="sh-resume sh-glass"
-          aria-haspopup="dialog"
-          onClick={() => setShowResume(true)}
-        >
-          Resume
-        </button>
+        <div className="sh-side">
+          <button
+            ref={resume}
+            type="button"
+            className="sh-resume sh-glass"
+            aria-haspopup="dialog"
+            onClick={() => setShowResume(true)}
+          >
+            Resume
+          </button>
+          <button
+            type="button"
+            className="sh-ask"
+            aria-haspopup="dialog"
+            hidden={asking}
+            onClick={onAsk}
+          >
+            <Spark />
+            Ask Priti
+          </button>
+        </div>
       </header>
       <ResumePanel
         open={showResume}
