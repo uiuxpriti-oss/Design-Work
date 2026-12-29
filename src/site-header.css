@@ -1,10 +1,10 @@
-/* The header on every page: logo, a small glass icon menu and the resume button. */
+/* The header on every page: logo, and a small glass icon menu. */
 .site-header {
   --sh-ink: #1c1917;
-  --sh-page: #fff;
-  --sh-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.76));
-  --sh-edge: rgba(20, 40, 110, 0.13);
-  --sh-shine: #fff;
+  --sh-glass: rgba(246, 247, 249, 0.78);
+  --sh-edge: rgba(20, 40, 110, 0.08); /* the line inside the open menu */
+  --sh-shine: rgba(255, 255, 255, 0.7);
+  --sh-shade: rgba(20, 30, 60, 0.09);
   --sh-hover: rgba(37, 99, 235, 0.12);
   --sh-cut: #fff;
   --sh-bars: 37, 99, 235;
@@ -21,10 +21,10 @@
 }
 :root.dark .site-header {
   --sh-ink: #f2f2f8;
-  --sh-page: #0a0a0f;
-  --sh-glass: linear-gradient(135deg, rgba(44, 50, 82, 0.9), rgba(20, 23, 42, 0.84));
-  --sh-edge: rgba(255, 255, 255, 0.13);
-  --sh-shine: rgba(255, 255, 255, 0.34);
+  --sh-glass: rgba(36, 39, 54, 0.7);
+  --sh-edge: rgba(255, 255, 255, 0.1);
+  --sh-shine: rgba(255, 255, 255, 0.07);
+  --sh-shade: rgba(0, 0, 0, 0.28);
   --sh-hover: rgba(255, 255, 255, 0.14);
   --sh-cut: #1b2140;
   --sh-bars: 219, 234, 254;
@@ -32,38 +32,28 @@
 /* Over the home page's blue hero the glass is clear and the text is white. */
 :root[data-hero-top="1"] .site-header.is-home {
   --sh-ink: #fff;
-  --sh-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1));
-  --sh-edge: rgba(255, 255, 255, 0.24);
-  --sh-shine: rgba(255, 255, 255, 0.62);
+  --sh-glass: rgba(255, 255, 255, 0.17);
+  --sh-edge: rgba(255, 255, 255, 0.2);
+  --sh-shine: rgba(255, 255, 255, 0.14);
+  --sh-shade: rgba(5, 15, 60, 0.14);
   --sh-hover: rgba(255, 255, 255, 0.2);
   --sh-cut: #2450cf;
   --sh-bars: 219, 234, 254;
 }
 /* While the hero moves behind, a deeper glass keeps the white icons readable. */
 :root[data-hero-top="1"] .site-header.is-home[data-scrolled] {
-  --sh-glass: linear-gradient(135deg, rgba(30, 64, 190, 0.72), rgba(16, 34, 110, 0.66));
-  --sh-shine: rgba(255, 255, 255, 0.4);
-}
-/* Only the board fades out softly behind the logo. Every other page has nothing behind the header. */
-.site-header.is-work::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -26px;
-  background: linear-gradient(var(--sh-page) 22%, transparent);
-  opacity: 0.96;
-  pointer-events: none;
+  --sh-glass: rgba(28, 58, 168, 0.62);
 }
 .site-header > * {
   pointer-events: auto;
 }
 .sh-glass {
   background: var(--sh-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
   box-shadow:
-    inset 0 1px 1px var(--sh-shine),
-    inset 0 0 0 1px var(--sh-edge),
-    0 18px 40px -22px rgba(8, 20, 70, 0.6);
+    inset 0 0 0 1px var(--sh-shine),
+    0 6px 22px var(--sh-shade);
 }
 /* A soft light under the pointer */
 .sh-glass::after {
@@ -101,12 +91,11 @@
   inset: 0;
   border-radius: inherit;
   background: var(--sh-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
   box-shadow:
-    inset 0 1px 1px var(--sh-shine),
-    inset 0 0 0 1px var(--sh-edge),
-    0 18px 40px -22px rgba(8, 20, 70, 0.6);
+    inset 0 0 0 1px var(--sh-shine),
+    0 6px 22px var(--sh-shade);
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -121,22 +110,10 @@
 .site-header[data-scrolled] .sh-logo svg {
   scale: 0.6;
 }
-.sh-side {
+.sh-ask:not([hidden]) {
   position: absolute;
   right: max(24px, 50% - 696px);
   top: 18px;
-  display: flex;
-  gap: 8px;
-}
-.sh-resume {
-  position: relative;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-size: 14.5px;
-  font-weight: 500;
-}
-.sh-ask:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -146,6 +123,7 @@
   background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
   color: #fff;
   font-size: 14.5px;
+  font-weight: 500;
 }
 .sh-ask .ask-spark {
   transition: rotate 0.6s cubic-bezier(0.3, 1.4, 0.4, 1);
@@ -163,7 +141,7 @@
   position: absolute;
   left: 50%;
   top: 18px;
-  width: 196px;
+  width: 232px;
   translate: -50% 0;
 }
 .sh-dock {
@@ -339,10 +317,8 @@
   }
   .sh-wrap {
     --row: 44px;
-    left: 16px;
     top: 16px;
-    width: 216px;
-    translate: 0 0;
+    width: 256px;
   }
   .sh-dock.is-open {
     --more: 101px;
@@ -354,32 +330,17 @@
   .sh-more :is(a, button) {
     min-height: 44px;
   }
-  .sh-side {
-    right: 16px;
-    top: 16px;
-  }
   /* On a phone the button floats at the bottom instead, see ask.css */
   .sh-ask:not([hidden]) {
     display: none;
   }
-  .sh-resume {
-    height: 44px;
-    padding: 0 15px;
-  }
 }
 @media (max-width: 350px) {
   .sh-wrap {
-    left: 10px;
-    width: 196px;
+    width: 232px;
   }
   .sh-row :is(a, button) {
     width: 36px;
-  }
-  .sh-side {
-    right: 10px;
-  }
-  .sh-resume {
-    padding: 0 12px;
   }
 }
 /* On a case study the floating Back button takes the place of the logo. */

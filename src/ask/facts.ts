@@ -15,7 +15,7 @@ Awards and certificates: Best Performer of the Quarter, Lumenore, Q1 2026. Googl
 
 CONTACT
 Email ${links.emailAddress}. LinkedIn ${links.linkedin}. Book a 15 minute call: ${links.cal}
-The resume opens from the Resume button at the top of the page.
+The resume opens from the Resume icon in the menu at the top of the page.
 
 EXPERIENCE
 ${experience

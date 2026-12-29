@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { startPlaygroundEffects } from "../home/effects/index.js";
 import { LAYOUTS, PIECES, type Kind, type Piece } from "./data";
-import { ArrowLeftIcon, ArrowRightIcon, OpenIcon } from "./icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
 import "../home/home.css";
 import "./playground.css";
 
@@ -44,11 +44,11 @@ function PlaygroundPage({ kind: startKind, assetUrl }: PlaygroundPageProps) {
   const tile = (p: Piece) => (
     <button
       type="button"
-      className={`pg-tile ${p.onWhite ? "is-clear" : ""}`}
+      className={`pg-tile ${p.onWhite ? "is-white" : ""}`}
       data-name={p.name}
       aria-label={`${p.name}, ${p.line}. Open details`}
     >
-      <span className="pg-pic" style={{ "--ratio": p.ratio } as CSSProperties}>
+      <span className="pg-pic">
         {p.video ? (
           <video
             src={assetUrl(p.video)}
@@ -78,7 +78,9 @@ function PlaygroundPage({ kind: startKind, assetUrl }: PlaygroundPageProps) {
       <main className="pg">
         <div className="in pg-page">
           <div className="pg-intro">
-            <h1>Playground</h1>
+            <h1>
+              <span className="tg">Playground</span>
+            </h1>
             <p>Graphics and motion, made between the big projects.</p>
             <div className="pg-tabs" role="group" aria-label="Kind of work">
               {FILTERS.map((f) => (
@@ -98,19 +100,10 @@ function PlaygroundPage({ kind: startKind, assetUrl }: PlaygroundPageProps) {
               <div key={names[0]} className={`pg-row is-${shape}`}>
                 {names.map((name) => {
                   const p = PIECES.find((x) => x.name === name)!;
-                  if (shape !== "story") return <div key={name}>{tile(p)}</div>;
                   return (
-                    <article key={name}>
+                    <div key={name} style={{ "--ratio": p.ratio } as CSSProperties}>
                       {tile(p)}
-                      <div className="pg-story">
-                        <small>{p.line}</small>
-                        <h2>{p.name}</h2>
-                        <p>{p.about}</p>
-                        <button type="button" data-name={name} aria-label={`See details of ${name}`}>
-                          See details <OpenIcon />
-                        </button>
-                      </div>
-                    </article>
+                    </div>
                   );
                 })}
               </div>
@@ -127,7 +120,6 @@ function PlaygroundPage({ kind: startKind, assetUrl }: PlaygroundPageProps) {
             <div className="pg-text" aria-live="polite">
               <h2 id="pg-name"> </h2>
               <p />
-              <dl />
             </div>
             <div className="pg-step">
               <button type="button" data-step="-1" aria-label="Previous piece">

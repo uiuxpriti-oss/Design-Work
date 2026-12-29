@@ -223,7 +223,7 @@ export default function AskPriti({ open, onOpen, onClose }: AskPritiProps) {
         <div className={`ask-list ${chat.length ? "" : "is-new"}`} ref={list}>
           {chat.length === 0 && (
             <>
-              <p className="ask-hi">Hi! Ask me anything about my work.</p>
+              <p className="ask-hi type-sub">Hi! Ask me anything about my work.</p>
               {chips}
             </>
           )}

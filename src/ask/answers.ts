@@ -177,7 +177,7 @@ const ANSWERS: Answer[] = [
   },
   {
     words: ["resume", "cv"],
-    text: "My resume opens from the Resume button at the top of the page, and you can download the PDF there too.",
+    text: "My resume opens from the Resume icon in the menu at the top, and you can download the PDF there too.",
   },
   {
     words: [

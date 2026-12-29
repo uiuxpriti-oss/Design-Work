@@ -42,7 +42,7 @@ export function playground(sec, { all, one, on, off, clamp, still, loop }, piece
   on(document, "visibilitychange", films);
   off.push(() => [rise, play, change].forEach((o) => o.disconnect()));
 
-  // A soft light follows the pointer over a tile, and its picture leans a little.
+  // The picture leans a little to the pointer.
   if (!still && matchMedia("(hover: hover)").matches) {
     let tile = null;
     const to = { x: 0.5, y: 0.5 };
@@ -74,7 +74,6 @@ export function playground(sec, { all, one, on, off, clamp, still, loop }, piece
   // The opened piece
   const name = one("h2", view);
   const about = one(".pg-text p", view);
-  const facts = one("dl", view);
   const text = one(".pg-text", view);
   let vector = null;
   let cue = null;
@@ -106,17 +105,6 @@ export function playground(sec, { all, one, on, off, clamp, still, loop }, piece
     empty();
     name.textContent = piece.name;
     about.textContent = piece.about;
-    facts.replaceChildren(
-      ...[["Type", piece.line], ...(piece.facts || [])].map(([label, value]) => {
-        const row = document.createElement("div");
-        const dt = document.createElement("dt");
-        const dd = document.createElement("dd");
-        dt.textContent = label;
-        dd.textContent = value;
-        row.append(dt, dd);
-        return row;
-      }),
-    );
     let media;
     if (piece.video) {
       media = document.createElement("video");
