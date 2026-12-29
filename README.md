@@ -32,6 +32,19 @@ src/
 tailwind.config.js
 ```
 
+## Resume
+
+The Resume button opens pictures of `public/Priti-Jani-CV.pdf`. After changing the PDF, make the
+pictures again (needs poppler and ImageMagick):
+
+```bash
+pdftoppm -r 220 -png public/Priti-Jani-CV.pdf /tmp/cv
+for i in 1 2; do convert /tmp/cv-$i.png -colorspace Gray -quality 86 public/resume/page-$i.webp; done
+```
+
+If the number of pages or the links change, update `PAGES` in `src/ResumePanel.tsx`, and the date
+after `?v=` in `links.cv` in `src/data/content.ts`.
+
 ## Project images
 
 Project cards render a gradient placeholder by default. To use the real

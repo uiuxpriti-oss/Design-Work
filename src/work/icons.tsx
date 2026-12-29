@@ -24,13 +24,23 @@ export const CloseIcon = () => (
     <path d="m6 6 12 12M18 6 6 18" />
   </svg>
 );
-export const BackIcon = () => (
+export const ArrowLeftIcon = () => (
   <svg {...stroke}>
-    <path d="m15 5-7 7 7 7" />
+    <path d="M19 12H5m6-6-6 6 6 6" />
   </svg>
 );
-export const NextIcon = () => (
+export const ArrowRightIcon = () => (
   <svg {...stroke}>
-    <path d="m9 5 7 7-7 7" />
+    <path d="M5 12h14m-6-6 6 6-6 6" />
+  </svg>
+);
+export const MinusIcon = () => (
+  <svg {...stroke}>
+    <path d="M6 12h12" />
+  </svg>
+);
+export const PlusIcon = () => (
+  <svg {...stroke}>
+    <path d="M6 12h12M12 6v12" />
   </svg>
 );

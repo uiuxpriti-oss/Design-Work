@@ -1,0 +1,446 @@
+/* Work page: an open board with loose pieces. The shared look comes from home.css. */
+.pj .pg {
+  --glass: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.76));
+  --edge: rgba(20, 40, 110, 0.13);
+  --shine: #fff;
+  --hover: rgba(37, 99, 235, 0.12);
+  --dot: #dfe5f1;
+  --blue: linear-gradient(90deg, #1e3a8a, #2563eb);
+  position: relative;
+  /* It starts under the header. */
+  margin-top: -76px;
+  height: 100vh;
+  height: 100svh;
+  min-height: 460px;
+  overflow: clip;
+}
+:root.dark .pj .pg {
+  --glass: linear-gradient(135deg, rgba(44, 50, 82, 0.9), rgba(20, 23, 42, 0.84));
+  --edge: rgba(255, 255, 255, 0.13);
+  --shine: rgba(255, 255, 255, 0.34);
+  --hover: rgba(255, 255, 255, 0.14);
+  --dot: #262a3d;
+}
+/* A ring only while moving with the Tab key, never after a click */
+.pj .pg:not(.by-tab) :focus-visible {
+  outline: none;
+}
+.pj .pg-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pj .pg-board {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px) var(--dots-x, 0)
+    var(--dots-y, 0) / var(--dots, 34px) var(--dots, 34px);
+  transition:
+    opacity 0.45s,
+    scale 0.6s cubic-bezier(0.3, 0.85, 0.2, 1);
+}
+.pj .pg-board.is-moving {
+  cursor: grabbing;
+}
+.pj .has-open .pg-board {
+  opacity: 0;
+  scale: 0.97;
+}
+.pj .pg-pieces {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pj .pg-pieces li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pj .pg-pieces button {
+  position: absolute;
+  display: block;
+  cursor: inherit;
+  translate: -50% -50%;
+  rotate: var(--tilt);
+  transition:
+    rotate 0.5s cubic-bezier(0.3, 1.4, 0.4, 1),
+    scale 0.5s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+.pj .pg-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: clip;
+  background: var(--shell);
+  box-shadow:
+    0 0 0 1px rgba(20, 40, 110, 0.07),
+    0 16px 34px -14px rgba(12, 28, 84, 0.32);
+  transition: box-shadow 0.4s;
+}
+:root.dark .pj .pg-pic {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 18px 36px -14px rgba(0, 0, 0, 0.8);
+}
+.pj .pg-pic > * {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  pointer-events: none;
+}
+.pj .pg-pieces em {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 9px);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% -5px;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.35s;
+}
+@media (hover: hover) {
+  .pj .pg-board:not(.is-moving) li:has(button:hover) {
+    z-index: 5;
+  }
+  .pj .pg-board:not(.is-moving) .pg-pieces button:hover {
+    rotate: 0deg;
+    scale: 1.05;
+    cursor: pointer;
+  }
+  .pj .pg-board:not(.is-moving) .pg-pieces button:hover .pg-pic {
+    box-shadow:
+      0 0 0 1px rgba(37, 99, 235, 0.25),
+      0 26px 50px -16px rgba(20, 60, 190, 0.42);
+  }
+  .pj .pg-board:not(.is-moving) .pg-pieces button:hover em {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+.pj .by-tab .pg-pieces button:focus-visible {
+  rotate: 0deg;
+}
+.pj .by-tab .pg-pieces button:focus-visible em {
+  opacity: 1;
+  translate: -50% 0;
+}
+/* Hint, filter and zoom, on glass */
+.pj .pg-glass {
+  position: absolute;
+  bottom: 22px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow:
+    inset 0 1px 1px var(--shine),
+    inset 0 0 0 1px var(--edge),
+    0 18px 40px -22px rgba(8, 20, 70, 0.6);
+}
+.pj :is(.pg-tabs, .pg-zoom) {
+  z-index: 7;
+  display: flex;
+  padding: 4px;
+  cursor: default;
+}
+.pj .pg-tabs {
+  left: 50%;
+  translate: -50% 0;
+}
+.pj .pg-zoom {
+  right: 24px;
+}
+.pj :is(.pg-tabs, .pg-zoom) button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: background 0.3s;
+}
+.pj .pg-zoom button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  padding: 0;
+}
+.pj .pg-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pj :is(.pg-tabs, .pg-zoom) button:not([aria-pressed="true"], :disabled):hover {
+  background: var(--hover);
+}
+.pj .pg-tabs [aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+.pj .pg svg {
+  width: 18px;
+  height: 18px;
+}
+.pj .pg-hint {
+  left: 50%;
+  bottom: 82px;
+  z-index: 6;
+  padding: 7px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.pj .pg-hint.is-off {
+  opacity: 0;
+}
+/* One piece, with its details */
+.pj .pg-view {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 48px;
+  padding: 94px max(28px, 50vw - 692px) 28px;
+  background: var(--bg);
+  visibility: hidden;
+  opacity: 0;
+  outline: none !important;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.pj .pg-view.is-open {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.pj .pg-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 0;
+}
+.pj .pg-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+}
+.pj .pg-back svg {
+  transition: translate 0.3s;
+}
+.pj .pg-back:hover svg {
+  translate: -3px 0;
+}
+.pj .pg-text {
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+.pj .is-open .pg-text.is-in > * {
+  animation: pg-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pj .is-open .pg-text.is-in > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.pj .is-open .pg-text.is-in > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+@keyframes pg-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.pj .pg-text h2 {
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+}
+.pj .pg-text p {
+  margin-top: 12px;
+}
+.pj .pg-text dl {
+  display: grid;
+  gap: 13px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.pj .pg-text dt {
+  color: var(--mute);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.pj .pg-text dd {
+  margin-top: 2px;
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.pj .pg-step {
+  display: flex;
+  gap: 8px;
+}
+.pj .pg-step button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: border-color 0.25s;
+}
+.pj .pg-step button:hover {
+  border-color: #3b82f6;
+}
+.pj .pg-show {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.pj .pg-frame {
+  border-radius: 14px;
+  overflow: clip;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(20, 40, 110, 0.08),
+    0 30px 60px -30px rgba(12, 28, 84, 0.35);
+  transform-origin: 0 0;
+}
+.pj .pg-frame.is-tall {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.pj .pg-frame > * {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+/* A vector loader, as large as its picture on the board */
+.pj .pg-frame > div {
+  padding: 20%;
+}
+.pj .pg-frame > div svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+.pj .pg-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(14, 24, 64, 0.82);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.pj .pg-cue.is-off {
+  opacity: 0;
+}
+@media (max-width: 760px) {
+  .pj .pg-tabs {
+    bottom: 18px;
+  }
+  .pj :is(.pg-tabs, .pg-zoom) button {
+    height: 44px;
+  }
+  .pj .pg-tabs button {
+    padding: 0 14px;
+  }
+  .pj .pg-zoom {
+    right: 16px;
+    bottom: 80px;
+  }
+  .pj .pg-zoom button {
+    width: 44px;
+  }
+  .pj .pg-hint {
+    left: 16px;
+    bottom: 88px;
+    translate: 0 0;
+  }
+  .pj .pg-view {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 78px 20px 30px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .pj .pg-side {
+    display: contents;
+  }
+  .pj .pg-view > *,
+  .pj .pg-side > * {
+    flex: none;
+  }
+  .pj .pg-back {
+    height: 44px;
+  }
+  .pj .pg-show {
+    order: 1;
+    margin-top: 16px;
+  }
+  .pj .pg-text {
+    order: 2;
+    margin-top: 24px;
+  }
+  .pj .pg-text h2 {
+    font-size: 27px;
+  }
+  .pj .pg-step {
+    order: 3;
+    margin-top: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj .pg * {
+    transition-duration: 0.01s !important;
+    animation: none !important;
+  }
+}
