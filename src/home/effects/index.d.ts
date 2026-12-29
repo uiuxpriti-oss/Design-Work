@@ -18,3 +18,6 @@ export function startPlaygroundEffects(
 
 /** Starts the icon menu in the header. Returns a function that stops it. */
 export function startHeaderEffects(root: HTMLElement): () => void;
+
+/** Starts the mountains and the "right now" list on the About page. Returns a function that stops them. */
+export function startAboutEffects(root: HTMLElement): () => void;

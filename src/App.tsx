@@ -33,6 +33,7 @@ import PlaygroundPage from "./work/PlaygroundPage";
 import type { Kind } from "./work/data";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import { AboutTop } from "./about/AboutTop";
 import {
   FigmaLogo,
   FramerLogo,
@@ -2734,26 +2735,7 @@ function CaseStudyPage({
 
 const ABOUT_GRAD =
   "bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#60a5fa] bg-clip-text text-transparent";
-const ABOUT_WASH =
-  "bg-[radial-gradient(60%_90%_at_0%_0%,#dbe7ff_0%,transparent_60%),radial-gradient(55%_90%_at_100%_100%,#d6ecff_0%,transparent_60%)] bg-[#eef3ff] dark:bg-[radial-gradient(60%_90%_at_0%_0%,rgba(59,108,246,0.22)_0%,transparent_60%),radial-gradient(55%_90%_at_100%_100%,rgba(96,165,250,0.12)_0%,transparent_60%)] dark:bg-white/[0.04]";
-const ABOUT_BLUE_BTN =
-  "bg-gradient-to-b from-[#3b6cf6] to-[#2346c7] text-white shadow-[0_8px_20px_-8px_rgba(47,91,232,0.7)]";
 
-const ABOUT_SLIDES = [
-  {
-    label: "Currently learning",
-    text: "Seven things I'm working on right now.",
-    facts: [
-      "Shipping AI products at Lumenore",
-      "Prototyping with AI more than I expected",
-      "Reading more books",
-      "Learning development to build what I design",
-      "Psychology",
-      "Service design",
-      "Trying to keep the promises I make to myself",
-    ],
-  },
-];
 
 const ABOUT_TRAITS = [
   { title: "Problem Solver", img: "problem", bg: "#cfdcff", fg: "#1f3a9e", quip: "Found it. Fixed it.", text: "Before I call something a problem, I check whether it really is one. When it is, I don't stop at the first fix that works." },
@@ -2827,87 +2809,7 @@ const ABOUT_JOBS: AboutJob[] = [
 
 const ABOUT_YEARS = ["2021", "2022", "2023", "2024", "2025", "2026"];
 
-const ABOUT_ARROW_BTN =
-  "grid h-9 w-9 place-items-center rounded-full text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-foreground/25";
 
-function AboutHero() {
-  const [slide, setSlide] = useState(0);
-  const n = ABOUT_SLIDES.length;
-  const s = ABOUT_SLIDES[slide];
-  const words = ["I", "don't", "wait", "to", "be", "told", "a", "problem", "exists."];
-  return (
-    <section className="flex flex-col gap-12 pb-24 pt-14 sm:gap-16 sm:pb-32 sm:pt-20">
-      <div className="flex flex-col gap-6">
-        <h1 className="max-w-[55rem] text-[clamp(34px,3.2vw,40px)] font-medium leading-[1.3] tracking-[-0.025em] text-[#262626] dark:text-[#e5e5e5]">
-          {words.map((w, i) => (
-            <span key={i}>
-              <span
-                className={`about-rise inline-block ${i >= 6 ? ABOUT_GRAD : ""}`}
-                style={{
-                  animationDelay: `${0.1 + i * 0.07}s`,
-                  ...(i >= 6 ? { backgroundSize: "300% 100%", backgroundPosition: `${(i - 6) * 50}% 0` } : null),
-                }}
-              >
-                {w}
-              </span>{" "}
-            </span>
-          ))}
-        </h1>
-        <div className="about-rise flex max-w-[44rem] flex-col gap-5" style={{ animationDelay: "0.75s" }}>
-          <p className="text-pretty text-[17px] leading-[1.65] text-[#404040] dark:text-[#c4c4c4] sm:text-[19px]">
-            I tend to naturally notice things nobody&apos;s looking at, and then fix them, whether that&apos;s a
-            broken flow, an untouched branding item, or a team drowning in spreadsheets.
-          </p>
-          <p
-            lang="hi"
-            className="text-[26px] font-bold leading-none tracking-[-0.01em] text-[#262626] dark:text-[#e5e5e5] sm:text-[30px]"
-            style={{ fontFamily: "'Manrope', 'Noto Sans Devanagari', 'Mukta', 'Kohinoor Devanagari', system-ui, sans-serif" }}
-          >
-            फर्क पड़ता है
-          </p>
-        </div>
-      </div>
-      <div className={`about-rise relative flex min-h-[320px] flex-col justify-between gap-9 overflow-hidden rounded-[28px] p-6 sm:p-10 ${ABOUT_WASH}`} style={{ animationDelay: "1.15s" }}>
-        <div className="relative flex items-center justify-between gap-4">
-          {n > 1 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {ABOUT_SLIDES.map((x, i) => (
-              <button
-                key={x.label}
-                type="button"
-                onClick={() => setSlide(i)}
-                aria-pressed={i === slide}
-                className={`h-8 rounded-full border border-white px-3.5 text-[11px] font-medium uppercase tracking-[0.18em] outline-none transition-all focus-visible:ring-2 focus-visible:ring-foreground/25 dark:border-white/10 ${
-                  i === slide ? "bg-white text-[#2346c7] dark:bg-white/15 dark:text-blue-200" : "bg-white/45 text-muted-foreground dark:bg-white/[0.05]"
-                }`}
-              >
-                {x.label}
-              </button>
-            ))}
-          </div>
-          ) : <span />}
-          {n > 1 && <div className="flex gap-1.5">
-            <button type="button" aria-label="Previous" onClick={() => setSlide((slide + n - 1) % n)} className={`${ABOUT_ARROW_BTN} border border-white bg-white/85 text-foreground hover:bg-white dark:border-white/10 dark:bg-white/10 dark:hover:bg-white/15`}>←</button>
-            <button type="button" aria-label="Next" onClick={() => setSlide((slide + 1) % n)} className={`${ABOUT_ARROW_BTN} ${ABOUT_BLUE_BTN}`}>→</button>
-          </div>}
-        </div>
-        <div key={slide} className="about-rise relative flex flex-col gap-6" style={{ animationDuration: "0.5s" }}>
-          <p className="max-w-[51rem] text-pretty text-[clamp(22px,3vw,34px)] font-medium leading-[1.3] tracking-[-0.03em]">{s.text}</p>
-          {s.facts.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
-              {s.facts.map((f, i) => (
-                <li key={f} className="flex items-center gap-2 rounded-full border border-white bg-white/90 px-4 py-2.5 text-[14px] text-foreground/80 dark:border-white/10 dark:bg-white/[0.08] sm:text-[15px]">
-                  <span className="text-[12px] font-semibold text-[#2f5be8]">{String(i + 1).padStart(2, "0")}</span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // Alternating tilt and a staggered vertical drift so the row reads as a wave, not a rigid strip.
 const ABOUT_TILT = [-3, 2.5, -2, 3, -2.5, 2];
@@ -2926,7 +2828,7 @@ function AboutTraitCard({ t, i }: { t: (typeof ABOUT_TRAITS)[number]; i: number 
   return (
     <div className="w-[300px] flex-none pb-[50px] pt-5 sm:w-[360px]" style={{ paddingTop: 20 + ABOUT_DROP[k] }}>
       <div
-        className="relative h-[450px] rounded-[30px] p-3 shadow-[0_26px_40px_-30px_rgba(35,70,199,0.55)] transition-[transform,box-shadow] duration-500 ease-out [transform:rotate(var(--r))] hover:shadow-[0_40px_60px_-30px_rgba(35,70,199,0.65)] hover:[transform:translateY(-14px)_scale(1.04)] dark:shadow-[0_26px_40px_-30px_rgba(0,0,0,0.8)] sm:h-[480px]"
+        className="relative h-[510px] rounded-[30px] p-3 shadow-[0_26px_40px_-30px_rgba(35,70,199,0.55)] transition-[transform,box-shadow] duration-500 ease-out [transform:rotate(var(--r))] hover:shadow-[0_40px_60px_-30px_rgba(35,70,199,0.65)] hover:[transform:translateY(-14px)_scale(1.04)] dark:shadow-[0_26px_40px_-30px_rgba(0,0,0,0.8)] sm:h-[480px]"
         style={{ ["--r" as string]: `${ABOUT_TILT[k]}deg`, background: `linear-gradient(105deg, ${t.bg} 0%, ${t.bg} 55%, #f4f7ff 115%)` }}
       >
         <div className="relative flex h-full flex-col gap-3.5 overflow-hidden rounded-[22px] border-[1.5px] border-dashed border-white/90 px-[22px] pt-[26px]">
@@ -3116,277 +3018,14 @@ function AboutJourney() {
   );
 }
 
-const PROCESS_PHASES: { name: string; tone: string; steps: { t: string; n?: string; items?: string[] }[] }[] = [
-  {
-    name: "Research",
-    tone: "bg-cyan-50 border-cyan-200 dark:bg-cyan-950/30 dark:border-cyan-900",
-    steps: [
-      { t: "Requirement gathering", items: ["PRD", "Bugs and CRs", "User feedback, think-aloud", "Initiatives"] },
-      { t: "Understanding", items: ["Q&A with PM and Dev", "User interviews"] },
-      { t: "Research", items: ["Competitive analysis", "AI-assisted synthesis"] },
-    ],
-  },
-  {
-    name: "Concept",
-    tone: "bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900",
-    steps: [
-      { t: "Persona", n: "Checked with PM" },
-      { t: "Problem statement" },
-      { t: "Prioritization", n: "Checked with PM" },
-      { t: "User and task flow", n: "Checked with PM and Dev" },
-    ],
-  },
-  {
-    name: "Design",
-    tone: "bg-pink-50 border-pink-200 dark:bg-pink-950/30 dark:border-pink-900",
-    steps: [
-      { t: "Wireframing", n: "Checked with PM and Dev" },
-      { t: "Prototyping", items: ["Review with PM and Dev", "Heuristic evaluation, manual and AI"] },
-    ],
-  },
-  {
-    name: "Test and ship",
-    tone: "bg-orange-50 border-orange-200 dark:bg-orange-950/30 dark:border-orange-900",
-    steps: [
-      { t: "User testing", items: ["Includes A/B testing"] },
-      { t: "Deliver" },
-      { t: "Post-launch testing", n: "Findings go back into the next round" },
-    ],
-  },
-];
-
-type ProcessStep = { g: number; short: string; t: string; what: string; items?: string[]; who?: string[]; ai?: boolean };
-const PROCESS_GROUPS = [
-  { name: "Research", from: 0, to: 2, c: "#06b6d4" },
-  { name: "Concept", from: 3, to: 6, c: "#f59e0b" },
-  { name: "Design", from: 7, to: 8, c: "#ec4899" },
-  { name: "Test and ship", from: 9, to: 11, c: "#f97316" },
-];
-const PROCESS_STEPS: ProcessStep[] = [
-  { g: 0, short: "Requirements", t: "Requirement gathering", what: "Collect everything that is asked and everything that is broken before drawing a single screen.", items: ["PRD", "Bugs and CRs", "User feedback, think-aloud", "Initiatives"] },
-  { g: 0, short: "Understanding", t: "Understanding", what: "Keep asking until the problem is clear from the business, the build and the user side.", items: ["Q&A with PM and Dev", "User interviews"], who: ["PM", "Dev"] },
-  { g: 0, short: "Research", t: "Research", what: "See what others have solved and where the gaps are, then decide what is worth borrowing.", items: ["Competitive analysis", "AI-assisted synthesis"], ai: true },
-  { g: 1, short: "Persona", t: "Persona", what: "Turn research into the real people the design is for, with their goals and pains.", who: ["PM"] },
-  { g: 1, short: "Problem", t: "Problem statement", what: "Write the problem in one clear sentence so every later decision can be checked against it." },
-  { g: 1, short: "Priorities", t: "Prioritization", what: "Decide what matters first, and what can wait, together with product.", who: ["PM"] },
-  { g: 1, short: "Flows", t: "User and task flow", what: "Map the path from the first tap to the finished task, and cut every step that does not earn its place.", who: ["PM", "Dev"] },
-  { g: 2, short: "Wireframes", t: "Wireframing", what: "Sketch structure and hierarchy in low fidelity, so feedback is about the idea and not the colours.", who: ["PM", "Dev"] },
-  { g: 2, short: "Prototype", t: "Prototyping", what: "Build something tappable and review it with product and engineering before any user sees it.", items: ["Review with PM and Dev", "Heuristic evaluation, manual and AI"], who: ["PM", "Dev"], ai: true },
-  { g: 3, short: "Testing", t: "User testing", what: "Put the prototype in front of real users. What they do beats what anyone on the team believes.", items: ["Includes A/B testing"] },
-  { g: 3, short: "Deliver", t: "Deliver", what: "Hand over clean, annotated designs and stay close while engineering builds them." },
-  { g: 3, short: "Post-launch", t: "Post-launch testing", what: "Check how it behaves in the real world, and feed what I learn into the next round." },
-];
-
-function HowIWork() {
-  const [ref, seen] = useInView<HTMLDivElement>(0.3);
-  const [sel, setSel] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const N = PROCESS_STEPS.length;
-  useEffect(() => {
-    if (!seen || !auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setSel((n) => (n + 1) % N), 2800);
-    return () => window.clearInterval(id);
-  }, [seen, auto, N]);
-  const pick = (i: number) => {
-    setAuto(false);
-    setSel(i);
-  };
-  const cur = PROCESS_STEPS[sel];
-  const grp = PROCESS_GROUPS[cur.g];
+function AboutPage() {
   return (
-    <section aria-labelledby="how-i-work" className="py-16 sm:py-24">
-      <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#a3a3a3]">How I work</p>
-      <h2
-        id="how-i-work"
-        className="mt-3 max-w-[40rem] text-[clamp(28px,3.4vw,40px)] font-medium leading-[1.2] tracking-[-0.025em] text-[#262626] dark:text-[#e5e5e5]"
-      >
-        From a vague ask to <span className={ABOUT_GRAD}>something shipped</span>.
-      </h2>
-      <p className="mt-3 max-w-[40rem] text-[15px] leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
-        The same loop on every project: understand first, check with product and engineering at each step, test with real users, and let what I learn feed the next round.
-      </p>
-
-      <ol className="mt-10 grid gap-4 sm:grid-cols-2 md:hidden">
-        {PROCESS_PHASES.map((ph, i) => (
-          <li key={ph.name} className={`rounded-2xl border p-5 ${ph.tone}`}>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[#262626] shadow-sm dark:bg-white/10 dark:text-white">
-                {i + 1}
-              </span>
-              <h3 className="text-[17px] font-medium text-[#262626] dark:text-[#f5f5f5]">{ph.name}</h3>
-            </div>
-            <ul className="mt-4 space-y-3">
-              {ph.steps.map((st) => (
-                <li key={st.t}>
-                  <p className="text-[14px] font-medium text-[#262626] dark:text-[#e5e5e5]">{st.t}</p>
-                  {st.n && <p className="mt-0.5 text-[12.5px] text-[#737373] dark:text-[#a3a3a3]">{st.n}</p>}
-                  {st.items && (
-                    <ul className="mt-1 space-y-0.5 text-[12.5px] text-[#737373] dark:text-[#a3a3a3]">
-                      {st.items.map((it) => (
-                        <li key={it}>· {it}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-
-      <div
-        ref={ref}
-        className="mt-10 hidden overflow-hidden rounded-[32px] border border-border bg-white shadow-[0_30px_60px_-40px_rgba(20,30,60,0.35)] dark:bg-card md:block"
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-6 py-5">
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#2563eb]">
-              <span className="h-3.5 w-3.5 rounded-full bg-white" />
-            </span>
-            <p className="text-[19px] font-semibold tracking-tight text-foreground">My design process</p>
-          </div>
-          <span className="rounded-md bg-[#fff4d6] px-2.5 py-1.5 text-[13px] font-medium tabular-nums text-[#b7791f]">
-            Step {sel + 1} of {N}
-          </span>
-        </div>
-
-        <div className="px-6 pt-5">
-          <div className="grid grid-cols-12 gap-x-1.5">
-            {PROCESS_GROUPS.map((g, gi) => (
-              <div key={g.name} style={{ gridColumn: `${g.from + 1} / span ${g.to - g.from + 1}` }} className="min-w-0">
-                <p
-                  className={`truncate text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors ${cur.g === gi ? "text-foreground" : "text-muted-foreground/70"}`}
-                >
-                  {g.name}
-                </p>
-                <div className="mt-2 h-1 rounded-full transition-opacity duration-300" style={{ background: g.c, opacity: cur.g === gi ? 1 : 0.28 }} />
-              </div>
-            ))}
-          </div>
-
-          <div className="relative mt-5">
-            <div className="absolute left-[4.1667%] right-[4.1667%] top-5 h-[3px] rounded-full bg-border" aria-hidden="true">
-              <div
-                className="h-full rounded-full bg-[#2563eb] transition-[width] duration-500 ease-out"
-                style={{ width: `${(sel / (N - 1)) * 100}%` }}
-              />
-            </div>
-            <div className="relative grid grid-cols-12">
-              {PROCESS_STEPS.map((st, i) => {
-                const on = i === sel;
-                const done = i < sel;
-                return (
-                  <button
-                    key={st.t}
-                    type="button"
-                    onMouseEnter={() => pick(i)}
-                    onFocus={() => pick(i)}
-                    onClick={() => pick(i)}
-                    aria-current={on ? "step" : undefined}
-                    className="group flex min-w-0 flex-col items-center gap-2 outline-none"
-                  >
-                    <span
-                      className={`relative grid h-10 w-10 place-items-center rounded-full border-2 text-[13px] font-semibold tabular-nums transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-[#60a5fa] ${
-                        on
-                          ? "scale-110 border-[#2563eb] bg-[#2563eb] text-white shadow-[0_8px_18px_-6px_#2563eb]"
-                          : done
-                            ? "border-[#2563eb] bg-white text-[#2563eb] dark:bg-card"
-                            : "border-border bg-white text-muted-foreground dark:bg-card"
-                      }`}
-                    >
-                      {i + 1}
-                      {st.ai && (
-                        <span className="absolute -right-2 -top-2 rounded-full bg-[#0f766e] px-1.5 py-px text-[9px] font-bold leading-4 text-white">AI</span>
-                      )}
-                    </span>
-                    <span className={`w-full truncate px-0.5 text-center text-[11.5px] transition-colors ${on ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
-                      {st.short}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-8 border-t border-border bg-[#f8fafc] px-6 py-7 dark:bg-white/[0.03] lg:grid-cols-[1.2fr_1fr]">
-          <div key={sel} style={{ animation: "heroIn .45s cubic-bezier(.2,.7,.2,1)" }}>
-            <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-semibold text-white" style={{ background: grp.c }}>
-              {grp.name}
-            </span>
-            <h3 className="mt-3 text-[26px] font-medium leading-tight tracking-[-0.02em] text-foreground">{cur.t}</h3>
-            <p className="mt-2 max-w-[34rem] text-[15px] leading-relaxed text-muted-foreground">{cur.what}</p>
-          </div>
-          <div key={`d${sel}`} className="space-y-4" style={{ animation: "heroIn .45s cubic-bezier(.2,.7,.2,1)" }}>
-            {cur.items && (
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">Includes</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {cur.items.map((it) => (
-                    <li key={it} className="rounded-full border border-border bg-white px-3 py-1.5 text-[13px] text-foreground dark:bg-card">
-                      {it}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {cur.who && (
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">Checked with</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {cur.who.map((w) => (
-                    <li key={w} className="rounded-full bg-[#e8f0ff] px-3 py-1.5 text-[13px] font-medium text-[#1d4ed8] dark:bg-[#2563eb]/20 dark:text-[#93c5fd]">
-                      {w}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {cur.ai && (
-              <p className="text-[13px] leading-relaxed text-muted-foreground">
-                <span className="mr-1.5 rounded-full bg-[#0f766e] px-1.5 py-0.5 text-[10px] font-bold text-white">AI</span>
-                Used to speed this step up. I review every output before it shapes a decision.
-              </p>
-            )}
-            {!cur.items && !cur.who && !cur.ai && (
-              <p className="text-[13px] leading-relaxed text-muted-foreground">Step {sel + 1} of {N}. Hover or tap any step above to see how it works.</p>
-            )}
-          </div>
-        </div>
+    <main>
+      <AboutTop />
+      <div className="mx-auto max-w-[72rem] px-6">
+        <AboutTraits />
+        <AboutJourney />
       </div>
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5 dark:border-teal-900 dark:bg-teal-950/30">
-          <h3 className="text-[15px] font-medium text-[#262626] dark:text-[#f5f5f5]">AI in the loop</h3>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
-            I use AI to speed up competitive research, synthesise interview notes and run a second heuristic pass, then check every output myself before it shapes a decision.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-black/10 bg-white/60 p-5 dark:border-white/10 dark:bg-white/5">
-          <h3 className="text-[15px] font-medium text-[#262626] dark:text-[#f5f5f5]">Loops, not a straight line</h3>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
-            Test results go back to the problem statement, the user flow and the prototype. If testing proves a call wrong, I reopen it instead of defending it.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AboutPage({ onBack }: { onBack: () => void }) {
-  return (
-    <main className="mx-auto max-w-[72rem] px-6">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:hidden"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
-      </button>
-      <AboutHero />
-      <AboutTraits />
-      <HowIWork />
-      <AboutJourney />
     </main>
   );
 }
@@ -3811,7 +3450,7 @@ export default function App() {
             onOpen={openCase}
           />
         ) : (
-          <AboutPage onBack={goHome} />
+          <AboutPage />
         )}
         {page === "about" && <RaceSection />}
         <SiteFooter

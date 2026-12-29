@@ -1,0 +1,140 @@
+/* The top of the About page. The rest of the page is in App.tsx. */
+.ab {
+  --bg: #fff;
+  --ink: #1c1917;
+  --mute: #6b6966;
+  --quiet: #767472;
+  --blue: linear-gradient(90deg, #172878, #1d47e3 45%, #3b82f6 75%, #93c5fd);
+  font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+:root.dark .ab {
+  --bg: #0a0a0f;
+  --ink: #f2f2f8;
+  --mute: #9d9da9;
+  --quiet: #8f8f9b;
+  --blue: linear-gradient(90deg, #3b82f6, #60a5fa 50%, #bfdbfe);
+}
+.ab :is(h1, h2, li) {
+  font-family: Manrope, "Inter Variable", Inter, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.ab-blue {
+  background: var(--blue);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ab-words .ab-blue {
+  display: inline-block;
+}
+/* The hero starts behind the header. */
+.ab-hero {
+  position: relative;
+  height: clamp(600px, 86svh, 760px);
+  margin-top: -76px;
+  overflow: clip;
+  isolation: isolate;
+}
+.ab-hero canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: linear-gradient(#000 calc(100% - 150px), transparent);
+  mask: linear-gradient(#000 calc(100% - 150px), transparent);
+}
+.ab-words {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: clamp(132px, 20svh, 176px) 24px 0;
+  text-align: center;
+}
+.ab h1 {
+  max-width: 15em;
+  font-size: clamp(2rem, 3.5vw, 3.1rem);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.ab-words p {
+  font: 500 clamp(1.15rem, 1.6vw, 1.4rem) / 1.5 Manrope, "Noto Sans Devanagari",
+    "Kohinoor Devanagari", sans-serif;
+}
+.ab-now {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(48px, 6vw, 88px) 24px clamp(96px, 10vw, 144px);
+}
+.ab-intro {
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--mute);
+}
+.ab h2 {
+  margin-top: clamp(64px, 7vw, 104px);
+  font-size: clamp(1.75rem, 2.9vw, 2.5rem);
+  line-height: 1.2;
+}
+.ab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin-top: 24px;
+  font-size: clamp(1.1875rem, 1.75vw, 1.5rem);
+  line-height: 1.6;
+}
+.ab-list li {
+  position: relative;
+  color: var(--quiet);
+  cursor: default;
+  transition: color 0.7s;
+}
+.ab-list li:not(:last-child) {
+  margin-right: 1.7em;
+}
+.ab-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 0.72em);
+  top: 50%;
+  width: 0.26em;
+  height: 0.26em;
+  margin-top: -0.1em;
+  border-radius: 50%;
+  background: #93c5fd;
+}
+.ab-list li.is-end::after {
+  opacity: 0;
+}
+.ab-list li.is-on {
+  color: #1d47e3;
+}
+:root.dark .ab-list li.is-on {
+  color: #93c5fd;
+}
+@media (max-width: 760px) {
+  .ab-hero {
+    height: clamp(540px, 78svh, 660px);
+  }
+  .ab-list {
+    display: grid;
+    gap: 10px;
+    line-height: 1.4;
+  }
+  .ab-list li:not(:last-child) {
+    margin-right: 0;
+  }
+  .ab-list li::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-list li {
+    transition: none;
+  }
+}
