@@ -254,8 +254,14 @@
   }
 }
 /* Work: a globe you stand inside, with the pieces curved around you */
+.pj .pg-track::after {
+  content: "";
+  display: block;
+  height: 150vh; /* the scroll that turns the globe */
+}
 .pj .pg {
-  position: relative;
+  position: sticky;
+  top: 76px;
   padding: 34px 0 40px;
 }
 .pj .pg-head {
@@ -303,7 +309,7 @@
 }
 .pj .pg-globe {
   position: relative;
-  height: 680px;
+  height: clamp(440px, 100vh - 230px, 680px); /* the filters and the globe fit on one screen */
   margin-top: 14px;
   overflow: clip;
   cursor: grab;

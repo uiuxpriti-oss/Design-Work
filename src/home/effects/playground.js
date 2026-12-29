@@ -25,6 +25,8 @@ export function playground(sec, { all, one, on, loop, still, clamp, off }) {
     inside = false,
     held = false,
     moved = 0;
+  let way = 0, // how far the page has scrolled through the globe
+    push = 0; // the part of it the wall still has to turn
   let hot = null, // tile under the mouse
     goal = null, // tile that has keyboard focus
     said = null;
@@ -178,8 +180,10 @@ export function playground(sec, { all, one, on, loop, still, clamp, off }) {
       vy += ((steer ? pull((my / H) * 2 - 1) * 0.7 : 9) - vy) * k;
     }
     if (!held) {
+      const part = push * (1 - Math.exp(-dt * 14));
+      push -= part;
       ox += vx * dt;
-      oy += vy * dt;
+      oy += vy * dt + part;
     }
     const k = 1 - Math.exp(-dt * 13);
     lx += (mx - lx) * k;
@@ -197,6 +201,49 @@ export function playground(sec, { all, one, on, loop, still, clamp, off }) {
     say(small ? nearest() : keys ? goal : held || !inside ? null : hot);
     return seen;
   });
+
+  // The page scroll turns the globe: the page holds still while it turns, then moves on.
+  const track = sec.parentElement,
+    through = () =>
+      clamp(
+        parseFloat(getComputedStyle(sec).top) - track.getBoundingClientRect().top,
+        0,
+        track.offsetHeight - sec.offsetHeight,
+      );
+  const settle = () => {
+    const head = document.querySelector(".site-header");
+    sec.style.top = `${Math.min(head ? head.offsetHeight : 0, window.innerHeight - sec.offsetHeight)}px`;
+    way = through();
+  };
+  settle();
+  on(window, "resize", settle);
+  on(
+    window,
+    "scroll",
+    () => {
+      const now = through(),
+        d = now - way;
+      way = now;
+      if (!d || at >= 0) return;
+      if (still) {
+        oy += d;
+        draw();
+      } else push = clamp(push + d, -1600, 1600);
+    },
+    { passive: true },
+  );
+  // Sideways on a trackpad
+  on(
+    box,
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      ox += e.deltaX;
+      if (still) draw();
+    },
+    { passive: false },
+  );
 
   let px = 0,
     py = 0,

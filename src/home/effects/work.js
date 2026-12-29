@@ -51,6 +51,9 @@ export function work(wk, { one, all, on, onTheme, loop, still, clamp, off }) {
     last = 0,
     seen = false,
     tick = 0,
+    scrolled = window.scrollY,
+    push = 0, // how far the page scroll still has to move the row
+    settle = false,
     bg = [255, 255, 255];
   const d2 = () => ((window.devicePixelRatio || 1) > 1.3 ? 1.25 : 0.8);
   const mk = (w, h) => {
@@ -423,7 +426,17 @@ export function work(wk, { one, all, on, onTheme, loop, still, clamp, off }) {
         }
       }
     }
-    if (!held) pos += v * dt;
+    if (!held) {
+      const part = push * (1 - Math.exp(-dt * 12));
+      push -= part;
+      pos += v * dt + part;
+      // On a phone the row comes to rest on one card
+      if (settle && Math.abs(push) < 1) {
+        settle = false;
+        push = 0;
+        goal = pos + at0(near()[0]) + cw / 2 - W / 2;
+      }
+    }
     const c = 1 - Math.exp(-dt * 13);
     gx += (cx - gx) * c;
     gy += (cy - gy) * c;
@@ -491,6 +504,39 @@ export function work(wk, { one, all, on, onTheme, loop, still, clamp, off }) {
       talk();
     }
   });
+  // The page scroll moves the row too: down brings the next work, up brings it back.
+  on(
+    window,
+    "scroll",
+    () => {
+      const dy = window.scrollY - scrolled;
+      scrolled = window.scrollY;
+      if (!seen || held || !dy) return;
+      const key = li.some((e) => e.contains(document.activeElement) && e.matches(":focus-within"));
+      if (key && goal !== null) return;
+      goal = null;
+      idle = 0;
+      settle = sm;
+      push = clamp(push + dy * 1.1, -2 * P, 2 * P);
+    },
+    { passive: true },
+  );
+  // Sideways on a trackpad
+  on(
+    st,
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      goal = null;
+      pos += e.deltaX;
+      if (still) {
+        draw();
+        talk();
+      }
+    },
+    { passive: false },
+  );
   const end = () => {
     if (!held) return;
     held = false;
