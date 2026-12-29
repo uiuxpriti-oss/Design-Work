@@ -160,13 +160,11 @@ export interface Piece {
   line: string;
   /** One or two sentences, shown when the piece is open. */
   about: string;
-  /** Short facts under the text, as [label, value]. */
-  facts?: [string, string][];
   /** Picture on the page. For a video, its poster. */
   image: string;
   /** Width divided by height. */
   ratio: number;
-  /** Drawn on plain white: the tile takes the place of the white. */
+  /** Drawn on plain white, so it gets a thin edge. */
   onWhite?: boolean;
   /** Silent looping video. */
   video?: string;
@@ -183,7 +181,6 @@ export const PIECES: Piece[] = [
     name: "Data Correl",
     line: "Brand identity",
     about: "The D and C join into one mark. Shown on light, on dark, as an icon and on a sign.",
-    facts: [["Includes", "Logo, colours, signage"]],
     image: "creatives/data-correl-logo.webp",
     ratio: 1.3333,
   },
@@ -192,7 +189,6 @@ export const PIECES: Piece[] = [
     name: "Ask Me: mobile app",
     line: "Product animation",
     about: "A short film for the Ask Me app. Ask your data a question, get an answer.",
-    facts: [["Made for", "Lumenore"]],
     image: "motion/ask-me-promo.webp",
     video: "motion/ask-me-promo.mp4",
     ratio: 1.7778,
@@ -210,7 +206,6 @@ export const PIECES: Piece[] = [
     name: "App Dev Trends",
     line: "Social carousel",
     about: "One trend on each slide: foldables, chatbots, XR, 5G and security.",
-    facts: [["Topic", "Mobile app development, 2024"]],
     image: "creatives/app-dev-trends-2024.webp",
     ratio: 1.443,
   },
@@ -230,7 +225,6 @@ export const PIECES: Piece[] = [
     name: "Correl App",
     line: "App icon",
     about: "Connected dots make one simple mark that stays clear at home screen size.",
-    facts: [["Includes", "Wordmark, home screen"]],
     image: "creatives/correl-app.webp",
     ratio: 1.2853,
   },
@@ -248,7 +242,6 @@ export const PIECES: Piece[] = [
     onWhite: true,
     line: "Product animation",
     about: "Files and databases flow into one place and become a chart.",
-    facts: [["Shows", "Many sources, one answer"]],
     image: "motion/data-connect-poster.webp",
     video: "motion/data-connect.mp4",
     ratio: 1,
@@ -258,7 +251,6 @@ export const PIECES: Piece[] = [
     name: "6G Connectivity",
     line: "Social carousel",
     about: "Dark slides that explain the key benefits of 6G, one at a time.",
-    facts: [["Topic", "The future of connectivity"]],
     image: "creatives/6g-connectivity.webp",
     ratio: 1.3333,
   },
@@ -267,7 +259,6 @@ export const PIECES: Piece[] = [
     name: "Career Crush",
     line: "Brand ideation",
     about: "The idea behind the logo, sketched: progress, direction and continuity become one mark.",
-    facts: [["Includes", "Concept sketch"]],
     image: "creatives/career-crush-concept.webp",
     ratio: 1.2005,
   },
@@ -277,7 +268,6 @@ export const PIECES: Piece[] = [
     onWhite: true,
     line: "Micro interaction",
     about: "A small sign that AI is at work.",
-    facts: [["Style", "Blue gradient"]],
     image: "motion/ai-sparkle.webp",
     ratio: 1,
   },
@@ -294,7 +284,6 @@ export const PIECES: Piece[] = [
     name: "App Banners",
     line: "Banner design",
     about: "Eight app banners shown on a dark and a light background.",
-    facts: [["Includes", "Fruit, meat, bakery, health, drinks"]],
     image: "creatives/app-marketing-banners.webp",
     ratio: 0.505,
   },
@@ -330,7 +319,6 @@ export const PIECES: Piece[] = [
     name: "Portfolio Promo",
     line: "Personal branding",
     about: "A poster to say hello and show my portfolio.",
-    facts: [["Made for", "Myself"]],
     image: "creatives/open-to-work-poster.webp",
     ratio: 1,
   },
@@ -349,7 +337,6 @@ export const PIECES: Piece[] = [
     name: "Software Development",
     line: "Social carousel",
     about: "Line drawings and purple shapes for posts about learning software development.",
-    facts: [["Topic", "Learning to code"]],
     image: "creatives/software-dev-carousel.webp",
     ratio: 1.2771,
   },
@@ -358,7 +345,6 @@ export const PIECES: Piece[] = [
     name: "Open to Work",
     line: "Social carousel",
     about: "A post for hiring managers, with my photo and what I do.",
-    facts: [["Made for", "Myself"]],
     image: "creatives/open-to-work-carousel.webp",
     ratio: 1,
   },
@@ -375,21 +361,21 @@ export const PIECES: Piece[] = [
   },
 ];
 
-/** Row on the Playground page: two tiles, one wide tile, one tile with its text, or small squares. */
-export type Row = ["pair" | "wide" | "story" | "squares", ...string[]];
+/** Row on the Playground page: two pictures, one large picture, or small squares. */
+export type Row = ["pair" | "wide" | "squares", ...string[]];
 
 /** Reading order for each filter. Every piece appears once. */
 export const LAYOUTS: Record<Kind | "", Row[]> = {
   "": [
     ["pair", "Connecting data", "Néant"],
     ["wide", "MySaloonTime"],
-    ["story", "Ask Me: mobile app"],
-    ["story", "Data Correl"],
+    ["wide", "Ask Me: mobile app"],
+    ["wide", "Data Correl"],
     ["pair", "Correl App", "Career Crush"],
     ["wide", "App Dev Trends"],
-    ["story", "Grocery Banners"],
+    ["wide", "Grocery Banners"],
     ["pair", "Shanti Academy", "Software Development"],
-    ["story", "6G Connectivity"],
+    ["wide", "6G Connectivity"],
     ["wide", "Neant Agency"],
     ["pair", "App Banners", "Open to Work"],
     ["squares", "Loader: bars", "AI sparkle", "Loader: dots", "Grid wave", "Loader: lines", "Portfolio Promo"],
@@ -397,19 +383,18 @@ export const LAYOUTS: Record<Kind | "", Row[]> = {
   art: [
     ["pair", "Néant", "Portfolio Promo"],
     ["wide", "MySaloonTime"],
-    ["story", "Data Correl"],
+    ["wide", "Data Correl"],
     ["pair", "Correl App", "Career Crush"],
     ["wide", "App Dev Trends"],
-    ["story", "Grocery Banners"],
+    ["wide", "Grocery Banners"],
     ["pair", "Shanti Academy", "Software Development"],
-    ["story", "6G Connectivity"],
+    ["wide", "6G Connectivity"],
     ["wide", "Neant Agency"],
     ["pair", "App Banners", "Open to Work"],
   ],
   motion: [
     ["pair", "Connecting data", "AI sparkle"],
-    ["story", "Ask Me: mobile app"],
-    ["squares", "Loader: bars", "Loader: dots", "Loader: lines"],
-    ["wide", "Grid wave"],
+    ["wide", "Ask Me: mobile app"],
+    ["squares", "Loader: bars", "Loader: dots", "Loader: lines", "Grid wave"],
   ],
 };
