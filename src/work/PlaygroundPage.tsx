@@ -78,7 +78,9 @@ function PlaygroundPage({ kind: startKind, assetUrl }: PlaygroundPageProps) {
       <main className="pg">
         <div className="in pg-page">
           <div className="pg-intro">
-            <h1>Playground</h1>
+            <h1>
+              <span className="tg">Playground</span>
+            </h1>
             <p>Graphics and motion, made between the big projects.</p>
             <div className="pg-tabs" role="group" aria-label="Kind of work">
               {FILTERS.map((f) => (

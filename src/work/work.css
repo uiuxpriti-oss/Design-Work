@@ -30,7 +30,7 @@
 .pj .cq h1 {
   margin-bottom: 58px;
   text-align: center;
-  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  font-size: var(--type-title);
 }
 .pj .cq-grid {
   display: grid;

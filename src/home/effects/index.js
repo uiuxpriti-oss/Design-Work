@@ -8,6 +8,7 @@ import { footer } from "./footer.js";
 import { cases } from "./cases.js";
 import { playground } from "./playground.js";
 import { header } from "./header.js";
+import { photo } from "./about.js";
 
 // Runs `start` with a kit of helpers for `root`. Returns a function that stops everything it started.
 function run(root, start) {
@@ -93,4 +94,9 @@ export const startHeaderEffects = (root) =>
   run(root, (kit) => {
     outlineOnTab(root, kit);
     header(root, kit);
+  });
+
+export const startAboutEffects = (root) =>
+  run(root, (kit) => {
+    photo(kit.one(".ab-stage"), kit);
   });

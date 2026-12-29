@@ -1,4 +1,3 @@
-import RaceGame from "./RaceGame";
 import {
   useEffect,
   useMemo,
@@ -33,6 +32,8 @@ import PlaygroundPage from "./work/PlaygroundPage";
 import type { Kind } from "./work/data";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import { AboutJourney } from "./about/AboutJourney";
+import { AboutTop } from "./about/AboutTop";
 import {
   FigmaLogo,
   FramerLogo,
@@ -261,7 +262,7 @@ function ColourCards({ items }: { items: { title: string; text: string }[] }) {
             </span>
             <ProcessArt kind={t.art} />
             <div className="relative z-10 mt-10">
-              <p className={`text-[22px] font-semibold leading-tight tracking-tight ${t.title}`}>{s.title}</p>
+              <p className={`type-sub ${t.title}`}>{s.title}</p>
               <p className={`mt-3 text-[14.5px] leading-[1.6] ${t.text}`}>{s.text}</p>
             </div>
           </li>
@@ -325,7 +326,7 @@ function ProcessTimeline({ steps, bars }: { steps: { step: string; text: string 
             <span className="h-full w-2/3 bg-[#3b6cf6]" />
             <span className="h-full w-1/3 bg-foreground" />
           </span>
-          <h2 className="text-xl font-medium tracking-tight text-muted-foreground sm:text-2xl">Design Process</h2>
+          <h2 className="type-sub">Design Process</h2>
         </div>
         <span className="rounded-full bg-[#dbe7ff] px-3.5 py-1.5 text-[12px] font-medium text-[#1e3a8a] dark:bg-blue-300/15 dark:text-blue-200">
           Timeline
@@ -348,7 +349,7 @@ function ProcessTimeline({ steps, bars }: { steps: { step: string; text: string 
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <p className="mt-5 text-[22px] font-semibold tracking-tight text-foreground">{s.step}</p>
+              <p className="type-sub mt-5 text-foreground">{s.step}</p>
               <p
                 className={`mt-4 text-[14.5px] leading-[1.65] transition-colors duration-500 ${
                   on ? "text-foreground" : "text-muted-foreground/60"
@@ -416,7 +417,7 @@ function CaseSection({
         </p>
       )}
       {title && (
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h2 className="type-head mt-2">
           {title}
         </h2>
       )}
@@ -705,9 +706,9 @@ function OutcomeShowcase({
           <span className="h-full w-2/3 bg-[#3b6cf6]" />
           <span className="h-full w-1/3 bg-foreground" />
         </span>
-        <h3 className="text-xl font-medium tracking-tight text-muted-foreground sm:text-2xl">{heading}</h3>
+        <h3 className="type-sub">{heading}</h3>
       </div>
-      {text && <p className="mt-8 max-w-2xl text-[15px] leading-[1.7] text-foreground">{renderRich(text)}</p>}
+      {text && <p className="type-lead mt-8 max-w-2xl">{renderRich(text)}</p>}
       {cards.length === 4 && !text ? (
         <BentoStats stats={cards} run={seen} />
       ) : (
@@ -724,10 +725,10 @@ function OutcomeShowcase({
           <div className="sm:col-start-2">
             <RingCard stat={ringStat} run={seen} />
           </div>
-          {note && <p className="self-center text-[15px] leading-[1.7] text-foreground/70 sm:col-start-3">{renderRich(note)}</p>}
+          {note && <p className="self-center type-lead sm:col-start-3">{renderRich(note)}</p>}
         </div>
       )}
-      {(!ringStat || (cards.length === 4 && !text)) && note && <p className="mt-6 max-w-xl text-[15px] leading-[1.7] text-foreground/70">{renderRich(note)}</p>}
+      {(!ringStat || (cards.length === 4 && !text)) && note && <p className="mt-6 max-w-xl type-lead">{renderRich(note)}</p>}
     </div>
   );
 }
@@ -1060,7 +1061,7 @@ function DecisionExplorer({ cards }: { cards: { heading: string; short?: string;
       </ul>
       <div key={active} className="rounded-[24px] bg-[#f4f6fb] p-7 dark:bg-white/[0.05] sm:p-8" style={{ animation: "aboutRise .4s cubic-bezier(.2,.7,.2,1) both" }}>
         {cur.tag && <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#2346c7] dark:text-blue-300">{cur.tag}</span>}
-        <p className="mt-3 text-[22px] font-semibold leading-snug tracking-tight text-foreground">{cur.heading}</p>
+        <p className="type-sub mt-3 text-foreground">{cur.heading}</p>
         <p className="mt-3 text-[16px] leading-[1.6] text-foreground/70">{cur.short}</p>
       </div>
     </div>
@@ -1857,8 +1858,8 @@ function StudySectionBlock({
   if (block.id === "ab-testing" && block.stats && block.stats.length === 4) {
     return (
       <section id={`cs-${block.id}`} className="mt-14 scroll-mt-24 border-t border-border pt-10">
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{block.title}</h2>
-        {block.lead && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-foreground/85">{renderRich(block.lead)}</p>}
+        <h2 className="type-head">{block.title}</h2>
+        {block.lead && <p className="type-lead mt-4 max-w-2xl">{renderRich(block.lead)}</p>}
         {block.image && (
           <div className="mt-8">
             <StudyMedia value={block.image} alt={block.title} onZoom={onZoom} />
@@ -1893,21 +1894,21 @@ function StudySectionBlock({
                 className={
                   block.title
                     ? "mb-3 text-[15px] font-medium text-blue-900/50 dark:text-blue-300/70"
-                    : "mx-auto mb-3 max-w-2xl text-center text-[20px] font-semibold tracking-tight text-foreground sm:text-[22px]"
+                    : "mx-auto type-sub mb-3 max-w-2xl text-center text-foreground"
                 }
               >
                 {block.eyebrow}
               </p>
             )}
             {block.lead && (
-              <p className={`text-[15px] leading-relaxed text-foreground/85 ${block.title ? "max-w-2xl" : "mx-auto max-w-xl text-center"}`}>
+              <p className={`type-lead ${block.title ? "max-w-2xl" : "mx-auto max-w-xl text-center"}`}>
                 {renderRich(block.lead)}
               </p>
             )}
             {block.body?.map((p, i) => (
               <p
                 key={i}
-                className="mt-4 max-w-2xl text-[15px] leading-relaxed text-foreground/85"
+                className="mt-4 max-w-2xl type-lead"
               >
                 {renderRich(p)}
               </p>
@@ -2006,13 +2007,13 @@ function StudySectionBlock({
   return (
     <CaseSection id={`cs-${block.id}`} eyebrow={block.eyebrow ?? ""} title={block.title}>
       {block.lead && (
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {renderRich(block.lead)}
         </p>
       )}
       {!block.cards &&
         block.body?.map((p, i) => (
-          <p key={i} className="mt-4 max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+          <p key={i} className="mt-4 max-w-2xl type-lead">
             {renderRich(p)}
           </p>
         ))}
@@ -2068,7 +2069,7 @@ function StudySectionBlock({
       )}
       {block.cards &&
         block.body?.map((p, i) => (
-          <p key={i} className="mt-6 max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+          <p key={i} className="mt-6 max-w-2xl type-lead">
             {renderRich(p)}
           </p>
         ))}
@@ -2273,11 +2274,11 @@ function PasswordGate({
             <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full border border-border text-foreground">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h1 className="mt-6 text-4xl font-light leading-[1.1] tracking-tight sm:text-5xl">
+            <h1 className="type-title mt-6 text-balance">
               This case study is{" "}
-              <span className="font-semibold italic">password protected.</span>
+              <span className="type-blue">password protected.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-lg text-[15px] leading-[1.8] text-foreground/70">
+            <p className="type-lead mx-auto mt-6 max-w-lg text-balance">
               Client work, kept private. Enter the password, or email{" "}
               <a
                 href={`${links.email}?subject=${encodeURIComponent(`Password for ${title}`)}`}
@@ -2381,10 +2382,10 @@ function CaseStudyPage({
       </button>
 
       <header className="mt-8">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
+        <h1 className="type-title">
           {project.title}
         </h1>
-        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-foreground/85">
+        <p className="type-lead mt-4 max-w-2xl">
           {cs.summary}
         </p>
         {cs.productLink && (
@@ -2430,11 +2431,11 @@ function CaseStudyPage({
           <div className="mt-6">
             {cs.intro.map((para, i) =>
               i === 0 ? (
-                <p key={i} className="text-[clamp(22px,2.5vw,30px)] font-medium leading-[1.3] tracking-[-0.02em] text-foreground">
+                <p key={i} className="type-sub text-foreground">
                   {renderRich(para)}
                 </p>
               ) : (
-                <p key={i} className="mt-6 max-w-xl border-l-2 border-[#2563eb]/30 pl-5 text-[16px] leading-[1.7] text-foreground/70">
+                <p key={i} className="mt-6 max-w-xl border-l-2 border-[#2563eb]/30 pl-5 type-lead">
                   {renderRich(para)}
                 </p>
               ),
@@ -2458,7 +2459,7 @@ function CaseStudyPage({
 
       {!cs.sections && (
       <CaseSection id="cs-problem" eyebrow="The problem" title="The challenge">
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {cs.problem.text}
         </p>
         <ul className="mt-6 space-y-3">
@@ -2489,7 +2490,7 @@ function CaseStudyPage({
       {!cs.board && !cs.sections && (
       <>
       <CaseSection id="cs-research" eyebrow="Research" title="What I learned">
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {cs.research.text}
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -2513,7 +2514,7 @@ function CaseStudyPage({
       {cs.beforeAfter && (
         <CaseSection id="cs-beforeafter" eyebrow="Before → After" title="What changed">
           {cs.beforeAfter.text && (
-            <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+            <p className="max-w-2xl type-lead">
               {cs.beforeAfter.text}
             </p>
           )}
@@ -2550,7 +2551,7 @@ function CaseStudyPage({
       )}
 
       <CaseSection id="cs-solution" eyebrow="Solution" title="The solution">
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {cs.solution.text}
         </p>
         <div className="mt-8">
@@ -2583,7 +2584,7 @@ function CaseStudyPage({
       {cs.scrollDemo && !cs.sections && (
         <CaseSection id="cs-site" eyebrow="Website" title={cs.scrollDemo.title ?? "The website"}>
           {cs.scrollDemo.text && (
-            <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">{cs.scrollDemo.text}</p>
+            <p className="max-w-2xl type-lead">{cs.scrollDemo.text}</p>
           )}
           <LaptopScroll demo={cs.scrollDemo} />
         </CaseSection>
@@ -2618,7 +2619,7 @@ function CaseStudyPage({
           title={cs.gallery.title ?? "The flow"}
         >
           {cs.gallery.text && (
-            <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+            <p className="max-w-2xl type-lead">
               {cs.gallery.text}
             </p>
           )}
@@ -2653,7 +2654,7 @@ function CaseStudyPage({
 
       {cs.board && !cs.sections && (
         <CaseSection id="cs-board" eyebrow="Case study" title="The full design">
-          <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+          <p className="max-w-2xl type-lead">
             Every section from the original case study: research, personas, flows,
             the design system, and final screens. Tap any section to view it full size.
           </p>
@@ -2732,28 +2733,6 @@ function CaseStudyPage({
 }
 
 
-const ABOUT_GRAD =
-  "bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#60a5fa] bg-clip-text text-transparent";
-const ABOUT_WASH =
-  "bg-[radial-gradient(60%_90%_at_0%_0%,#dbe7ff_0%,transparent_60%),radial-gradient(55%_90%_at_100%_100%,#d6ecff_0%,transparent_60%)] bg-[#eef3ff] dark:bg-[radial-gradient(60%_90%_at_0%_0%,rgba(59,108,246,0.22)_0%,transparent_60%),radial-gradient(55%_90%_at_100%_100%,rgba(96,165,250,0.12)_0%,transparent_60%)] dark:bg-white/[0.04]";
-const ABOUT_BLUE_BTN =
-  "bg-gradient-to-b from-[#3b6cf6] to-[#2346c7] text-white shadow-[0_8px_20px_-8px_rgba(47,91,232,0.7)]";
-
-const ABOUT_SLIDES = [
-  {
-    label: "Currently learning",
-    text: "Seven things I'm working on right now.",
-    facts: [
-      "Shipping AI products at Lumenore",
-      "Prototyping with AI more than I expected",
-      "Reading more books",
-      "Learning development to build what I design",
-      "Psychology",
-      "Service design",
-      "Trying to keep the promises I make to myself",
-    ],
-  },
-];
 
 const ABOUT_TRAITS = [
   { title: "Problem Solver", img: "problem", bg: "#cfdcff", fg: "#1f3a9e", quip: "Found it. Fixed it.", text: "Before I call something a problem, I check whether it really is one. When it is, I don't stop at the first fix that works." },
@@ -2764,150 +2743,11 @@ const ABOUT_TRAITS = [
   { title: "Empathetic Listener", img: "listener", bg: "#dcd9ff", fg: "#3a2a8c", quip: "Yeah, I'm listening.", text: "I listen properly. People feel heard, and I find out what they really want, which is rarely the first thing they say." },
 ];
 
-type AboutJob = {
-  company: string;
-  role: string;
-  logo: string;
-  location: string;
-  dates: string;
-  s: number;
-  e: number;
-  desc: string;
-  roles?: { title: string; period: string }[];
-  highlight?: { label: string; text: string };
-  metrics?: { v: string; l: string }[];
-  bullets?: string[];
-};
 
-const ABOUT_JOBS: AboutJob[] = [
-  {
-    company: "Netlink Software Group", role: "Product Designer", logo: "logos/netlink.png",
-    location: "Bhopal, India", dates: "Jul 2024 – Present", s: 42, e: 70,
-    desc: "Promoted from Associate UI/UX Designer to Product Designer in 2026. Designing Lumenore, a BI & AI platform spanning conversational analytics, data management, dashboards, and enterprise workflows.",
-    roles: [{ title: "Product Designer", period: "2026 – Present" }, { title: "Associate UI/UX Designer", period: "Jul 2024 – 2026" }],
-    highlight: { label: "ASK ME", text: "Designed Lumenore Ask Me, a GenAI conversational analytics assistant (agentic RAG, MCP integrations): natural language querying, streaming answer states, uncertainty and error handling, and confirmation before users act on model output." },
-    metrics: [{ v: "↓50%", l: "task completion time" }, { v: "↓32%", l: "onboarding drop-off" }, { v: "5,000+", l: "active users" }, { v: "120+", l: "design system components" }, { v: "+40%", l: "component reuse" }, { v: "80+", l: "screens audited, WCAG 2.1 AA" }],
-    bullets: [
-      "Own end to end design across Ask Me, Data Magnet, dashboards, alerts, scheduler, and data management workflows, from discovery through design QA and release.",
-      "Run user testing sessions with enterprise customers, including moderated walkthroughs, task based scenarios, and post release follow ups.",
-      "Reduced task completion time by up to 50% by simplifying complex analytics workflows for nontechnical users.",
-      "Shipped 3 major features, reducing onboarding drop-off by 32% and support queries by 20%, reaching 5,000+ active users.",
-      "Built and governed a design system of 120+ components, variants, states, and tokens, increasing reuse by 40%.",
-      "Ran usability studies and WCAG 2.1 AA audits across 80+ screens; mobile first validation improved task completion by 25%.",
-      "Partner with product, engineering, QA, and business stakeholders to align design with OKRs, KPIs, and technical constraints.",
-    ],
-  },
-  {
-    company: "Shanti Infosoft LLP", role: "UI/UX Designer", logo: "logos/shanti.png",
-    location: "Indore, India", dates: "Jul 2023 – Jun 2024", s: 30, e: 42,
-    desc: "Owned product design across SaaS, B2C, healthcare, and audit products, from discovery through live release.",
-    metrics: [{ v: "6", l: "products shipped end to end" }, { v: "+35%", l: "task success (Maze)" }, { v: "↓30%", l: "dev clarification time" }, { v: "↓20%", l: "user errors" }],
-    bullets: [
-      "Shipped 6 end to end products across web, mobile, and tablet, covering research, flows, interaction design, prototyping, and developer handoff.",
-      "Validated mobile first healthcare and audit workflows through Maze studies, improving task success by 35%.",
-      "Created reusable Figma systems and clearer specs, cutting developer clarification time by 30% and reducing user errors by 20%.",
-    ],
-  },
-  {
-    company: "Incscale Technologies", role: "UI/UX & Graphic Designer", logo: "logos/incscale.png",
-    location: "Indore, India", dates: "Aug 2022 – Jun 2023", s: 19, e: 30,
-    desc: "Designed mobile first B2C applications, ecommerce journeys, landing pages, and responsive websites.",
-    metrics: [{ v: "↓15%", l: "bounce rate" }, { v: "↓25%", l: "design review cycles" }],
-    bullets: [
-      "Used Hotjar insights to reduce bounce rate by 15%; interactive prototypes cut design review cycles by 25%.",
-      "Created wireframes, user flows, and high fidelity prototypes for client validation and development handoff; supported AI assisted front end prototyping.",
-    ],
-  },
-  {
-    company: "Aashman Foundation", role: "Graphic Designer (Volunteer)", logo: "logos/aashman.png",
-    location: "Remote", dates: "2021 – 2022", s: 0, e: 24,
-    desc: "Designed campaign and social media creatives supporting outreach programs for underprivileged communities.",
-  },
-];
 
-const ABOUT_YEARS = ["2021", "2022", "2023", "2024", "2025", "2026"];
 
-const ABOUT_ARROW_BTN =
-  "grid h-9 w-9 place-items-center rounded-full text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-foreground/25";
 
-function AboutHero() {
-  const [slide, setSlide] = useState(0);
-  const n = ABOUT_SLIDES.length;
-  const s = ABOUT_SLIDES[slide];
-  const words = ["I", "don't", "wait", "to", "be", "told", "a", "problem", "exists."];
-  return (
-    <section className="flex flex-col gap-12 pb-24 pt-14 sm:gap-16 sm:pb-32 sm:pt-20">
-      <div className="flex flex-col gap-6">
-        <h1 className="max-w-[55rem] text-[clamp(34px,3.2vw,40px)] font-medium leading-[1.3] tracking-[-0.025em] text-[#262626] dark:text-[#e5e5e5]">
-          {words.map((w, i) => (
-            <span key={i}>
-              <span
-                className={`about-rise inline-block ${i >= 6 ? ABOUT_GRAD : ""}`}
-                style={{
-                  animationDelay: `${0.1 + i * 0.07}s`,
-                  ...(i >= 6 ? { backgroundSize: "300% 100%", backgroundPosition: `${(i - 6) * 50}% 0` } : null),
-                }}
-              >
-                {w}
-              </span>{" "}
-            </span>
-          ))}
-        </h1>
-        <div className="about-rise flex max-w-[44rem] flex-col gap-5" style={{ animationDelay: "0.75s" }}>
-          <p className="text-pretty text-[17px] leading-[1.65] text-[#404040] dark:text-[#c4c4c4] sm:text-[19px]">
-            I tend to naturally notice things nobody&apos;s looking at, and then fix them, whether that&apos;s a
-            broken flow, an untouched branding item, or a team drowning in spreadsheets.
-          </p>
-          <p
-            lang="hi"
-            className="text-[26px] font-bold leading-none tracking-[-0.01em] text-[#262626] dark:text-[#e5e5e5] sm:text-[30px]"
-            style={{ fontFamily: "'Manrope', 'Noto Sans Devanagari', 'Mukta', 'Kohinoor Devanagari', system-ui, sans-serif" }}
-          >
-            फर्क पड़ता है
-          </p>
-        </div>
-      </div>
-      <div className={`about-rise relative flex min-h-[320px] flex-col justify-between gap-9 overflow-hidden rounded-[28px] p-6 sm:p-10 ${ABOUT_WASH}`} style={{ animationDelay: "1.15s" }}>
-        <div className="relative flex items-center justify-between gap-4">
-          {n > 1 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {ABOUT_SLIDES.map((x, i) => (
-              <button
-                key={x.label}
-                type="button"
-                onClick={() => setSlide(i)}
-                aria-pressed={i === slide}
-                className={`h-8 rounded-full border border-white px-3.5 text-[11px] font-medium uppercase tracking-[0.18em] outline-none transition-all focus-visible:ring-2 focus-visible:ring-foreground/25 dark:border-white/10 ${
-                  i === slide ? "bg-white text-[#2346c7] dark:bg-white/15 dark:text-blue-200" : "bg-white/45 text-muted-foreground dark:bg-white/[0.05]"
-                }`}
-              >
-                {x.label}
-              </button>
-            ))}
-          </div>
-          ) : <span />}
-          {n > 1 && <div className="flex gap-1.5">
-            <button type="button" aria-label="Previous" onClick={() => setSlide((slide + n - 1) % n)} className={`${ABOUT_ARROW_BTN} border border-white bg-white/85 text-foreground hover:bg-white dark:border-white/10 dark:bg-white/10 dark:hover:bg-white/15`}>←</button>
-            <button type="button" aria-label="Next" onClick={() => setSlide((slide + 1) % n)} className={`${ABOUT_ARROW_BTN} ${ABOUT_BLUE_BTN}`}>→</button>
-          </div>}
-        </div>
-        <div key={slide} className="about-rise relative flex flex-col gap-6" style={{ animationDuration: "0.5s" }}>
-          <p className="max-w-[51rem] text-pretty text-[clamp(22px,3vw,34px)] font-medium leading-[1.3] tracking-[-0.03em]">{s.text}</p>
-          {s.facts.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
-              {s.facts.map((f, i) => (
-                <li key={f} className="flex items-center gap-2 rounded-full border border-white bg-white/90 px-4 py-2.5 text-[14px] text-foreground/80 dark:border-white/10 dark:bg-white/[0.08] sm:text-[15px]">
-                  <span className="text-[12px] font-semibold text-[#2f5be8]">{String(i + 1).padStart(2, "0")}</span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
+
 
 // Alternating tilt and a staggered vertical drift so the row reads as a wave, not a rigid strip.
 const ABOUT_TILT = [-3, 2.5, -2, 3, -2.5, 2];
@@ -2926,12 +2766,12 @@ function AboutTraitCard({ t, i }: { t: (typeof ABOUT_TRAITS)[number]; i: number 
   return (
     <div className="w-[300px] flex-none pb-[50px] pt-5 sm:w-[360px]" style={{ paddingTop: 20 + ABOUT_DROP[k] }}>
       <div
-        className="relative h-[450px] rounded-[30px] p-3 shadow-[0_26px_40px_-30px_rgba(35,70,199,0.55)] transition-[transform,box-shadow] duration-500 ease-out [transform:rotate(var(--r))] hover:shadow-[0_40px_60px_-30px_rgba(35,70,199,0.65)] hover:[transform:translateY(-14px)_scale(1.04)] dark:shadow-[0_26px_40px_-30px_rgba(0,0,0,0.8)] sm:h-[480px]"
+        className="relative h-[510px] rounded-[30px] p-3 shadow-[0_26px_40px_-30px_rgba(35,70,199,0.55)] transition-[transform,box-shadow] duration-500 ease-out [transform:rotate(var(--r))] hover:shadow-[0_40px_60px_-30px_rgba(35,70,199,0.65)] hover:[transform:translateY(-14px)_scale(1.04)] dark:shadow-[0_26px_40px_-30px_rgba(0,0,0,0.8)] sm:h-[480px]"
         style={{ ["--r" as string]: `${ABOUT_TILT[k]}deg`, background: `linear-gradient(105deg, ${t.bg} 0%, ${t.bg} 55%, #f4f7ff 115%)` }}
       >
         <div className="relative flex h-full flex-col gap-3.5 overflow-hidden rounded-[22px] border-[1.5px] border-dashed border-white/90 px-[22px] pt-[26px]">
-          <span className="text-[25px] font-bold tracking-[-0.025em]" style={{ color: t.fg }}>{t.title}</span>
-          <p className="text-pretty text-[15px] leading-[1.6] text-[#2a2a35]">{t.text}</p>
+          <span className="type-sub" style={{ color: t.fg }}>{t.title}</span>
+          <p className="text-pretty text-[16px] leading-[1.5] text-[#2a2a35]">{t.text}</p>
           <div className="relative mx-auto mt-auto h-[220px] w-[230px]">
             <div className="absolute inset-0 rounded-t-full bg-white/45" />
             <div className="absolute inset-x-[26px] bottom-0 top-7 overflow-hidden rounded-t-full bg-white">
@@ -2992,8 +2832,8 @@ function AboutTraits() {
 
   return (
     <section className="flex flex-col gap-6 pb-24 sm:gap-8 sm:pb-32">
-      <h2 className="text-[30px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[44px]">
-        How I am as <span className={ABOUT_GRAD}>a Designer</span>
+      <h2 className="type-head">
+        How I am as <span className="type-blue">a Designer</span>
       </h2>
       <div
         ref={ref}
@@ -3027,365 +2867,14 @@ function AboutTraits() {
   );
 }
 
-function AboutJourney() {
-  const [sel, setSel] = useState(0);
+
+function AboutPage() {
   return (
-    <section className="flex scroll-mt-24 flex-col gap-8 sm:gap-10">
-      <div className="flex flex-col gap-2.5">
-        <h2 className="text-[34px] font-bold italic tracking-[-0.04em] sm:text-[44px]">So Far, So Good</h2>
-        <span className="text-[15px] text-muted-foreground sm:text-[16px]">
-          4+ years experience in design · 3+ years working with startups
-        </span>
+    <main>
+      <AboutTop assetUrl={assetUrl} />
+      <div className="mx-auto max-w-[72rem] px-6">
+        <AboutTraits />
       </div>
-
-      <ol className="flex flex-col gap-3 md:hidden">
-        {ABOUT_JOBS.map((j) => (
-          <li key={j.company} className="rounded-3xl border border-border p-4">
-            <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-xl border border-border bg-white p-1">
-                <img src={assetUrl(j.logo)} alt="" className="h-full w-full object-contain" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold leading-snug">{j.company}</p>
-                <p className="text-[13px] text-muted-foreground">{j.role}</p>
-                <p className="mt-1 text-[12px] text-muted-foreground/80">{j.dates}</p>
-              </div>
-            </div>
-            <div
-              className="relative mt-4 h-2 rounded-full bg-foreground/[0.06]"
-              aria-hidden="true"
-            >
-              <span
-                className="absolute inset-y-0 rounded-full bg-gradient-to-r from-[#3b6cf6] to-[#2346c7]"
-                style={{ left: `${(j.s / 72) * 100}%`, width: `${((j.e - j.s) / 72) * 100}%` }}
-              />
-            </div>
-            <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground/70" aria-hidden="true">
-              {ABOUT_YEARS.map((y) => (
-                <span key={y}>{y}</span>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="hidden flex-col overflow-x-auto rounded-3xl border border-border px-5 pb-3 pt-5 md:flex">
-        <div className="grid min-w-[620px] grid-cols-[minmax(200px,260px)_minmax(380px,1fr)] gap-4 px-1.5 pb-2.5">
-          <span />
-          <div className="grid grid-cols-6 text-[11px] font-medium text-muted-foreground/70">
-            {ABOUT_YEARS.map((y) => (
-              <span key={y} className="border-l border-border pl-1.5">{y}</span>
-            ))}
-          </div>
-        </div>
-        {ABOUT_JOBS.map((j, i) => (
-          <button
-            key={j.company}
-            type="button"
-            onClick={() => setSel(i)}
-            onMouseEnter={() => setSel(i)}
-            aria-pressed={i === sel}
-            className={`grid min-w-[620px] grid-cols-[minmax(200px,260px)_minmax(380px,1fr)] items-center gap-4 rounded-xl border-0 border-t border-border/60 px-1.5 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-foreground/25 ${
-              i === sel ? "bg-[#fafaff] dark:bg-white/[0.04]" : "bg-transparent"
-            }`}
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="grid h-9 w-9 flex-none place-items-center overflow-hidden rounded-[10px] border border-border bg-white p-1">
-                <img src={assetUrl(j.logo)} alt="" className="h-full w-full object-contain" />
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="text-[15px] font-semibold">{j.company}</span>
-                <span className="text-[13px] text-muted-foreground">{j.role}</span>
-              </span>
-            </div>
-            <div
-              className="relative h-8"
-              style={{ background: "repeating-linear-gradient(90deg, transparent 0, transparent calc(16.666% - 1px), hsl(var(--border) / 0.6) calc(16.666% - 1px), hsl(var(--border) / 0.6) 16.666%)" }}
-            >
-              <div
-                className={`absolute bottom-[5px] top-[5px] rounded-full transition-all duration-300 ${
-                  i === sel ? "bg-gradient-to-r from-[#3b6cf6] to-[#2346c7] shadow-[0_6px_16px_-6px_rgba(47,91,232,0.6)]" : "bg-[#dfe3ee] dark:bg-[#2a3042]"
-                }`}
-                style={{ left: `${(j.s / 72) * 100}%`, width: `${((j.e - j.s) / 72) * 100}%` }}
-              />
-            </div>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const PROCESS_PHASES: { name: string; tone: string; steps: { t: string; n?: string; items?: string[] }[] }[] = [
-  {
-    name: "Research",
-    tone: "bg-cyan-50 border-cyan-200 dark:bg-cyan-950/30 dark:border-cyan-900",
-    steps: [
-      { t: "Requirement gathering", items: ["PRD", "Bugs and CRs", "User feedback, think-aloud", "Initiatives"] },
-      { t: "Understanding", items: ["Q&A with PM and Dev", "User interviews"] },
-      { t: "Research", items: ["Competitive analysis", "AI-assisted synthesis"] },
-    ],
-  },
-  {
-    name: "Concept",
-    tone: "bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900",
-    steps: [
-      { t: "Persona", n: "Checked with PM" },
-      { t: "Problem statement" },
-      { t: "Prioritization", n: "Checked with PM" },
-      { t: "User and task flow", n: "Checked with PM and Dev" },
-    ],
-  },
-  {
-    name: "Design",
-    tone: "bg-pink-50 border-pink-200 dark:bg-pink-950/30 dark:border-pink-900",
-    steps: [
-      { t: "Wireframing", n: "Checked with PM and Dev" },
-      { t: "Prototyping", items: ["Review with PM and Dev", "Heuristic evaluation, manual and AI"] },
-    ],
-  },
-  {
-    name: "Test and ship",
-    tone: "bg-orange-50 border-orange-200 dark:bg-orange-950/30 dark:border-orange-900",
-    steps: [
-      { t: "User testing", items: ["Includes A/B testing"] },
-      { t: "Deliver" },
-      { t: "Post-launch testing", n: "Findings go back into the next round" },
-    ],
-  },
-];
-
-type ProcessStep = { g: number; short: string; t: string; what: string; items?: string[]; who?: string[]; ai?: boolean };
-const PROCESS_GROUPS = [
-  { name: "Research", from: 0, to: 2, c: "#06b6d4" },
-  { name: "Concept", from: 3, to: 6, c: "#f59e0b" },
-  { name: "Design", from: 7, to: 8, c: "#ec4899" },
-  { name: "Test and ship", from: 9, to: 11, c: "#f97316" },
-];
-const PROCESS_STEPS: ProcessStep[] = [
-  { g: 0, short: "Requirements", t: "Requirement gathering", what: "Collect everything that is asked and everything that is broken before drawing a single screen.", items: ["PRD", "Bugs and CRs", "User feedback, think-aloud", "Initiatives"] },
-  { g: 0, short: "Understanding", t: "Understanding", what: "Keep asking until the problem is clear from the business, the build and the user side.", items: ["Q&A with PM and Dev", "User interviews"], who: ["PM", "Dev"] },
-  { g: 0, short: "Research", t: "Research", what: "See what others have solved and where the gaps are, then decide what is worth borrowing.", items: ["Competitive analysis", "AI-assisted synthesis"], ai: true },
-  { g: 1, short: "Persona", t: "Persona", what: "Turn research into the real people the design is for, with their goals and pains.", who: ["PM"] },
-  { g: 1, short: "Problem", t: "Problem statement", what: "Write the problem in one clear sentence so every later decision can be checked against it." },
-  { g: 1, short: "Priorities", t: "Prioritization", what: "Decide what matters first, and what can wait, together with product.", who: ["PM"] },
-  { g: 1, short: "Flows", t: "User and task flow", what: "Map the path from the first tap to the finished task, and cut every step that does not earn its place.", who: ["PM", "Dev"] },
-  { g: 2, short: "Wireframes", t: "Wireframing", what: "Sketch structure and hierarchy in low fidelity, so feedback is about the idea and not the colours.", who: ["PM", "Dev"] },
-  { g: 2, short: "Prototype", t: "Prototyping", what: "Build something tappable and review it with product and engineering before any user sees it.", items: ["Review with PM and Dev", "Heuristic evaluation, manual and AI"], who: ["PM", "Dev"], ai: true },
-  { g: 3, short: "Testing", t: "User testing", what: "Put the prototype in front of real users. What they do beats what anyone on the team believes.", items: ["Includes A/B testing"] },
-  { g: 3, short: "Deliver", t: "Deliver", what: "Hand over clean, annotated designs and stay close while engineering builds them." },
-  { g: 3, short: "Post-launch", t: "Post-launch testing", what: "Check how it behaves in the real world, and feed what I learn into the next round." },
-];
-
-function HowIWork() {
-  const [ref, seen] = useInView<HTMLDivElement>(0.3);
-  const [sel, setSel] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const N = PROCESS_STEPS.length;
-  useEffect(() => {
-    if (!seen || !auto || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setSel((n) => (n + 1) % N), 2800);
-    return () => window.clearInterval(id);
-  }, [seen, auto, N]);
-  const pick = (i: number) => {
-    setAuto(false);
-    setSel(i);
-  };
-  const cur = PROCESS_STEPS[sel];
-  const grp = PROCESS_GROUPS[cur.g];
-  return (
-    <section aria-labelledby="how-i-work" className="py-16 sm:py-24">
-      <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#a3a3a3]">How I work</p>
-      <h2
-        id="how-i-work"
-        className="mt-3 max-w-[40rem] text-[clamp(28px,3.4vw,40px)] font-medium leading-[1.2] tracking-[-0.025em] text-[#262626] dark:text-[#e5e5e5]"
-      >
-        From a vague ask to <span className={ABOUT_GRAD}>something shipped</span>.
-      </h2>
-      <p className="mt-3 max-w-[40rem] text-[15px] leading-relaxed text-[#737373] dark:text-[#a3a3a3]">
-        The same loop on every project: understand first, check with product and engineering at each step, test with real users, and let what I learn feed the next round.
-      </p>
-
-      <ol className="mt-10 grid gap-4 sm:grid-cols-2 md:hidden">
-        {PROCESS_PHASES.map((ph, i) => (
-          <li key={ph.name} className={`rounded-2xl border p-5 ${ph.tone}`}>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[#262626] shadow-sm dark:bg-white/10 dark:text-white">
-                {i + 1}
-              </span>
-              <h3 className="text-[17px] font-medium text-[#262626] dark:text-[#f5f5f5]">{ph.name}</h3>
-            </div>
-            <ul className="mt-4 space-y-3">
-              {ph.steps.map((st) => (
-                <li key={st.t}>
-                  <p className="text-[14px] font-medium text-[#262626] dark:text-[#e5e5e5]">{st.t}</p>
-                  {st.n && <p className="mt-0.5 text-[12.5px] text-[#737373] dark:text-[#a3a3a3]">{st.n}</p>}
-                  {st.items && (
-                    <ul className="mt-1 space-y-0.5 text-[12.5px] text-[#737373] dark:text-[#a3a3a3]">
-                      {st.items.map((it) => (
-                        <li key={it}>· {it}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-
-      <div
-        ref={ref}
-        className="mt-10 hidden overflow-hidden rounded-[32px] border border-border bg-white shadow-[0_30px_60px_-40px_rgba(20,30,60,0.35)] dark:bg-card md:block"
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-6 py-5">
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#2563eb]">
-              <span className="h-3.5 w-3.5 rounded-full bg-white" />
-            </span>
-            <p className="text-[19px] font-semibold tracking-tight text-foreground">My design process</p>
-          </div>
-          <span className="rounded-md bg-[#fff4d6] px-2.5 py-1.5 text-[13px] font-medium tabular-nums text-[#b7791f]">
-            Step {sel + 1} of {N}
-          </span>
-        </div>
-
-        <div className="px-6 pt-5">
-          <div className="grid grid-cols-12 gap-x-1.5">
-            {PROCESS_GROUPS.map((g, gi) => (
-              <div key={g.name} style={{ gridColumn: `${g.from + 1} / span ${g.to - g.from + 1}` }} className="min-w-0">
-                <p
-                  className={`truncate text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors ${cur.g === gi ? "text-foreground" : "text-muted-foreground/70"}`}
-                >
-                  {g.name}
-                </p>
-                <div className="mt-2 h-1 rounded-full transition-opacity duration-300" style={{ background: g.c, opacity: cur.g === gi ? 1 : 0.28 }} />
-              </div>
-            ))}
-          </div>
-
-          <div className="relative mt-5">
-            <div className="absolute left-[4.1667%] right-[4.1667%] top-5 h-[3px] rounded-full bg-border" aria-hidden="true">
-              <div
-                className="h-full rounded-full bg-[#2563eb] transition-[width] duration-500 ease-out"
-                style={{ width: `${(sel / (N - 1)) * 100}%` }}
-              />
-            </div>
-            <div className="relative grid grid-cols-12">
-              {PROCESS_STEPS.map((st, i) => {
-                const on = i === sel;
-                const done = i < sel;
-                return (
-                  <button
-                    key={st.t}
-                    type="button"
-                    onMouseEnter={() => pick(i)}
-                    onFocus={() => pick(i)}
-                    onClick={() => pick(i)}
-                    aria-current={on ? "step" : undefined}
-                    className="group flex min-w-0 flex-col items-center gap-2 outline-none"
-                  >
-                    <span
-                      className={`relative grid h-10 w-10 place-items-center rounded-full border-2 text-[13px] font-semibold tabular-nums transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-[#60a5fa] ${
-                        on
-                          ? "scale-110 border-[#2563eb] bg-[#2563eb] text-white shadow-[0_8px_18px_-6px_#2563eb]"
-                          : done
-                            ? "border-[#2563eb] bg-white text-[#2563eb] dark:bg-card"
-                            : "border-border bg-white text-muted-foreground dark:bg-card"
-                      }`}
-                    >
-                      {i + 1}
-                      {st.ai && (
-                        <span className="absolute -right-2 -top-2 rounded-full bg-[#0f766e] px-1.5 py-px text-[9px] font-bold leading-4 text-white">AI</span>
-                      )}
-                    </span>
-                    <span className={`w-full truncate px-0.5 text-center text-[11.5px] transition-colors ${on ? "font-semibold text-foreground" : "text-muted-foreground"}`}>
-                      {st.short}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 grid gap-8 border-t border-border bg-[#f8fafc] px-6 py-7 dark:bg-white/[0.03] lg:grid-cols-[1.2fr_1fr]">
-          <div key={sel} style={{ animation: "heroIn .45s cubic-bezier(.2,.7,.2,1)" }}>
-            <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-semibold text-white" style={{ background: grp.c }}>
-              {grp.name}
-            </span>
-            <h3 className="mt-3 text-[26px] font-medium leading-tight tracking-[-0.02em] text-foreground">{cur.t}</h3>
-            <p className="mt-2 max-w-[34rem] text-[15px] leading-relaxed text-muted-foreground">{cur.what}</p>
-          </div>
-          <div key={`d${sel}`} className="space-y-4" style={{ animation: "heroIn .45s cubic-bezier(.2,.7,.2,1)" }}>
-            {cur.items && (
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">Includes</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {cur.items.map((it) => (
-                    <li key={it} className="rounded-full border border-border bg-white px-3 py-1.5 text-[13px] text-foreground dark:bg-card">
-                      {it}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {cur.who && (
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">Checked with</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {cur.who.map((w) => (
-                    <li key={w} className="rounded-full bg-[#e8f0ff] px-3 py-1.5 text-[13px] font-medium text-[#1d4ed8] dark:bg-[#2563eb]/20 dark:text-[#93c5fd]">
-                      {w}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {cur.ai && (
-              <p className="text-[13px] leading-relaxed text-muted-foreground">
-                <span className="mr-1.5 rounded-full bg-[#0f766e] px-1.5 py-0.5 text-[10px] font-bold text-white">AI</span>
-                Used to speed this step up. I review every output before it shapes a decision.
-              </p>
-            )}
-            {!cur.items && !cur.who && !cur.ai && (
-              <p className="text-[13px] leading-relaxed text-muted-foreground">Step {sel + 1} of {N}. Hover or tap any step above to see how it works.</p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5 dark:border-teal-900 dark:bg-teal-950/30">
-          <h3 className="text-[15px] font-medium text-[#262626] dark:text-[#f5f5f5]">AI in the loop</h3>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
-            I use AI to speed up competitive research, synthesise interview notes and run a second heuristic pass, then check every output myself before it shapes a decision.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-black/10 bg-white/60 p-5 dark:border-white/10 dark:bg-white/5">
-          <h3 className="text-[15px] font-medium text-[#262626] dark:text-[#f5f5f5]">Loops, not a straight line</h3>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#525252] dark:text-[#a3a3a3]">
-            Test results go back to the problem statement, the user flow and the prototype. If testing proves a call wrong, I reopen it instead of defending it.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AboutPage({ onBack }: { onBack: () => void }) {
-  return (
-    <main className="mx-auto max-w-[72rem] px-6">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:hidden"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
-      </button>
-      <AboutHero />
-      <AboutTraits />
-      <HowIWork />
       <AboutJourney />
     </main>
   );
@@ -3428,19 +2917,6 @@ function FloatingAsk() {
         <ArrowUp className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
-  );
-}
-
-// The Design Race game, at the end of the About page.
-function RaceSection() {
-  return (
-    <section
-      id="race"
-      aria-label="Design Race game"
-      className="footer-dark relative mt-24 scroll-mt-20 overflow-hidden bg-[#05060b] py-12 text-white sm:mt-32 sm:py-16"
-    >
-      <RaceGame />
-    </section>
   );
 }
 
@@ -3653,10 +3129,6 @@ export default function App() {
     if (window.location.pathname !== path)
       window.history.pushState(null, "", path);
   };
-  // After the next page change, scroll to this section (else top).
-  const scrollTarget = useRef<string | null>(
-    route0.page === "about" && window.location.hash === "#race" ? "race" : null,
-  );
   const goCases = () => {
     setPage("cases");
     pushRoute({ page: "cases" });
@@ -3682,15 +3154,6 @@ export default function App() {
     setPage("about");
     pushRoute({ page: "about" });
   };
-  const goRace = () => {
-    const game = document.getElementById("race");
-    if (game) {
-      game.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    scrollTarget.current = "race";
-    goAbout();
-  };
   const goHome = () => {
     if (page === "home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3700,16 +3163,10 @@ export default function App() {
     }
   };
   useEffect(() => {
-    // On page change, jump to the target section (or top). Run after layout
+    // On page change, jump to the top. Run after layout
     // settles (double rAF) and bypass CSS smooth-scroll for an instant reset.
     const jump = () => {
       const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
-      const target = scrollTarget.current && document.getElementById(scrollTarget.current);
-      if (target) {
-        target.scrollIntoView({ behavior: "instant" as ScrollBehavior });
-        lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
-        return;
-      }
       lenis?.scrollTo(0, { immediate: true, force: true });
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     };
@@ -3720,10 +3177,7 @@ export default function App() {
       inner = requestAnimationFrame(jump);
     });
     // Second pass once the new page's images and fonts have settled the layout.
-    const late = window.setTimeout(() => {
-      jump();
-      scrollTarget.current = null;
-    }, 250);
+    const late = window.setTimeout(jump, 250);
     return () => {
       cancelAnimationFrame(outer);
       cancelAnimationFrame(inner);
@@ -3734,7 +3188,6 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       const r = routeFromPath();
-      scrollTarget.current = null;
       setPage(r.page);
       if (r.page === "work") setWorkKind(r.kind);
       if (r.page === "case") setCaseId(r.caseId);
@@ -3811,14 +3264,9 @@ export default function App() {
             onOpen={openCase}
           />
         ) : (
-          <AboutPage onBack={goHome} />
+          <AboutPage />
         )}
-        {page === "about" && <RaceSection />}
-        <SiteFooter
-          links={links}
-          raceHref={pathForRoute({ page: "about" }) + "#race"}
-          onRace={goRace}
-        />
+        <SiteFooter links={links} />
       </div>
       {page !== "home" && <FloatingAsk />}
     </div>
