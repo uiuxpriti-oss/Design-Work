@@ -12,6 +12,7 @@
   top: 0;
   z-index: 30;
   height: 76px;
+  pointer-events: none; /* the page under the empty parts stays clickable */
   font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -38,22 +39,22 @@
   --sh-cut: #2450cf;
   --sh-bars: 219, 234, 254;
 }
-/* The page fades out behind the header. Over the hero it stays clear. */
-.site-header::before {
+/* While the hero moves behind, a deeper glass keeps the white icons readable. */
+:root[data-hero-top="1"] .site-header.is-home[data-scrolled] {
+  --sh-glass: linear-gradient(135deg, rgba(30, 64, 190, 0.72), rgba(16, 34, 110, 0.66));
+  --sh-shine: rgba(255, 255, 255, 0.4);
+}
+/* Only the board fades out softly behind the name. Every other page has nothing behind the header. */
+.site-header.is-work::before {
   content: "";
   position: absolute;
   inset: 0 0 -26px;
-  background: linear-gradient(var(--sh-page) 58%, transparent);
+  background: linear-gradient(var(--sh-page) 22%, transparent);
   opacity: 0.96;
   pointer-events: none;
-  transition: opacity 0.3s;
 }
-:root[data-hero-top="1"] .site-header.is-home::before {
-  opacity: 0;
-}
-/* The board stays visible behind the menu. */
-.site-header.is-work::before {
-  background: linear-gradient(var(--sh-page) 22%, transparent);
+.site-header > * {
+  pointer-events: auto;
 }
 .sh-glass {
   background: var(--sh-glass);
@@ -321,8 +322,8 @@
     padding: 0 12px;
   }
 }
-/* While someone reads a case study, the floating Back button takes the place of the name. */
-.site-header.is-reading .sh-name {
+/* The name shows at the top of a page and steps aside while the page scrolls under it. */
+.site-header[data-scrolled]:not(.is-work) .sh-name {
   opacity: 0;
   translate: 0 -4px;
   pointer-events: none;
@@ -335,8 +336,7 @@
   mix-blend-mode: normal;
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-header *,
-  .site-header::before {
+  .site-header * {
     transition: none;
   }
   .sh-row :is(a, button):hover {

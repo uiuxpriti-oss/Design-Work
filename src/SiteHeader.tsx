@@ -117,7 +117,7 @@ export default function SiteHeader({
       go: onCases,
       on: page === "cases" || page === "case",
     },
-    { name: "Work", icon: <WorkIcon />, href: hrefs.work, go: onWork, on: page === "work" },
+    { name: "Playground", icon: <WorkIcon />, href: hrefs.work, go: onWork, on: page === "work" },
     { name: "About", icon: <AboutIcon />, href: hrefs.about, go: onAbout, on: page === "about" },
   ];
 
@@ -125,7 +125,8 @@ export default function SiteHeader({
     <>
       <header
         ref={root}
-        className={`site-header is-${page} ${page === "case" && scrolled ? "is-reading" : ""}`}
+        className={`site-header is-${page}`}
+        data-scrolled={scrolled || undefined}
       >
         <a className="sh-name" href={hrefs.home} onClick={inApp(onHome)}>
           Priti Jani

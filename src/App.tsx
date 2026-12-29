@@ -3751,7 +3751,7 @@ export default function App() {
     } else if (page === "cases") {
       t = "Case studies: Priti Jani";
     } else if (page === "work") {
-      t = "Work: Priti Jani";
+      t = "Playground: Priti Jani";
     } else if (page === "about") {
       t = "About: Priti Jani";
     }
