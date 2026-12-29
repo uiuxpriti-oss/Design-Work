@@ -29,11 +29,9 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
             Hi, I’m <span className="ab-blue">Priti Jani.</span>
           </h1>
           <p className="ab-intro">
-            A product designer with 4+ years in AI, data and SaaS. I build the
-            front end too.
+            A product designer from Bhopal, India, with 4+ years in AI, data
+            and SaaS. Now at Lumenore, and I build the front end too.
           </p>
-          <p className="ab-from">Now at Lumenore. Based in Bhopal, India.</p>
-          <p className="ab-open">Open to full-time and freelance</p>
           <div className="ab-now">
             <span>Right now</span>
             <ul>
