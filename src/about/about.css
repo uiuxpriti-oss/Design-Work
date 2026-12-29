@@ -28,7 +28,7 @@
   color: transparent;
 }
 .ab-words .ab-blue {
-  display: inline-block;
+  display: block;
 }
 /* The hero starts behind the header. */
 .ab-hero {
