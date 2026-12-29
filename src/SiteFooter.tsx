@@ -1,19 +1,15 @@
 import { memo, useEffect, useRef } from "react";
 import { startFooterEffects } from "./home/effects/index.js";
-import { inApp } from "./inApp";
 import "./home/home.css";
 
 const external = { target: "_blank", rel: "noreferrer" };
 
 interface SiteFooterProps {
   links: { emailAddress: string; linkedin: string; behance: string; github: string };
-  /** Address of the Design Race game. */
-  raceHref: string;
-  onRace: () => void;
 }
 
 /** The footer on every page: light bars, the email button and the links. */
-function SiteFooter({ links, raceHref, onRace }: SiteFooterProps) {
+function SiteFooter({ links }: SiteFooterProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => startFooterEffects(root.current!), []);
 
@@ -45,9 +41,6 @@ function SiteFooter({ links, raceHref, onRace }: SiteFooterProps) {
               </a>
               <a href={links.github} {...external}>
                 GitHub
-              </a>
-              <a href={raceHref} onClick={inApp(onRace)}>
-                Play Design Race
               </a>
             </nav>
             <span className="cr">© 2026 Priti Jani</span>
