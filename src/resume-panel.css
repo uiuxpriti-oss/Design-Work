@@ -1,0 +1,174 @@
+/* The resume, in a panel over the page */
+.rp {
+  --rp-bg: #fff;
+  --rp-ink: #1c1917;
+  --rp-line: #e5e5e5;
+  --rp-shell: #f5f5f5;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  visibility: hidden;
+  font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--rp-ink);
+  transition: visibility 0s 0.6s;
+}
+:root.dark .rp {
+  --rp-bg: #0a0a0f;
+  --rp-ink: #f2f2f8;
+  --rp-line: #26262f;
+  --rp-shell: #14141b;
+}
+.rp.is-open {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.rp-shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 16, 40, 0.28);
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 0.5s;
+}
+.rp.is-open .rp-shade {
+  opacity: 1;
+}
+.rp aside {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(860px, 100%);
+  background: var(--rp-bg);
+  box-shadow: -40px 0 90px -40px rgba(8, 20, 70, 0.5);
+  outline: none;
+  translate: 104% 0;
+  transition: translate 0.65s cubic-bezier(0.3, 0.85, 0.2, 1);
+}
+.rp.is-open aside {
+  translate: 0 0;
+}
+.rp-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px 12px 28px;
+  border-bottom: 1px solid var(--rp-line);
+}
+.rp-top h2 {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+}
+.rp-round,
+.rp-get {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 999px;
+}
+.rp-round {
+  width: 40px;
+  background: var(--rp-shell);
+}
+.rp-round svg {
+  width: 18px;
+  height: 18px;
+}
+.rp-get {
+  gap: 8px;
+  padding: 0 16px;
+  background: linear-gradient(90deg, #1e3a8a, #2563eb);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.rp-get i {
+  font-style: normal;
+}
+.rp-get svg {
+  width: 16px;
+  height: 16px;
+  transition: translate 0.3s;
+}
+.rp-get:hover svg {
+  translate: 0 2px;
+}
+.rp-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  background: var(--rp-shell);
+  outline-offset: -3px;
+}
+.rp-pages {
+  display: grid;
+  gap: 16px;
+}
+.rp-page {
+  position: relative;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(20, 40, 110, 0.08),
+    0 18px 40px -26px rgba(12, 28, 84, 0.4);
+  cursor: zoom-in;
+}
+.rp.is-big .rp-page {
+  cursor: zoom-out;
+}
+.rp-page img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+.rp-page a {
+  position: absolute;
+}
+.rp-page a:hover {
+  background: rgba(37, 99, 235, 0.12);
+}
+.rp :focus-visible {
+  outline: 3px solid #3b82f6;
+}
+@media (max-width: 760px) {
+  .rp-top {
+    padding: 10px 14px 10px 20px;
+  }
+  .rp-round,
+  .rp-get {
+    height: 44px;
+  }
+  .rp-round {
+    width: 44px;
+  }
+  .rp-body {
+    padding: 10px;
+  }
+  .rp-pages {
+    gap: 10px;
+  }
+}
+@media (max-width: 350px) {
+  .rp-top {
+    gap: 5px;
+    padding-left: 14px;
+  }
+  .rp-get {
+    padding: 0 13px;
+  }
+  .rp-get i {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp,
+  .rp * {
+    transition-duration: 0.01s !important;
+  }
+}

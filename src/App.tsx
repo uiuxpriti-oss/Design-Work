@@ -6,7 +6,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { flushSync } from "react-dom";
 import Lenis from "lenis";
 import {
   ArrowUpRight,
@@ -14,17 +13,11 @@ import {
   ArrowRight,
   ArrowLeft,
   ArrowUp,
-  Copy,
   Check,
   X,
   Route,
-  Sun,
-  Moon,
   Image as ImageIcon,
   Lock,
-  Github,
-  Linkedin,
-  Mail,
 } from "lucide-react";
 
 import {
@@ -39,8 +32,7 @@ import CaseStudiesPage from "./work/CaseStudiesPage";
 import PlaygroundPage from "./work/PlaygroundPage";
 import type { Kind } from "./work/data";
 import SiteFooter from "./SiteFooter";
-import { inApp } from "./inApp";
-import "./site-header.css";
+import SiteHeader from "./SiteHeader";
 import {
   FigmaLogo,
   FramerLogo,
@@ -114,285 +106,6 @@ function useTapSound() {
   }, []);
 }
 
-
-/**
- * Contact trigger + "Get in touch" popover (email with copy, social icons).
- * `align` controls which edge the popover hangs from the button.
- */
-function ContactButton({
-  className,
-  align = "right",
-  children,
-}: {
-  className: string;
-  align?: "left" | "right";
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(links.emailAddress);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* clipboard unavailable */
-    }
-  };
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        className={className}
-      >
-        {children}
-      </button>
-      <div
-        role="dialog"
-        aria-label="Get in touch"
-        className={`absolute top-full z-50 mt-2 w-[24rem] max-w-[calc(100vw-2rem)] origin-top rounded-2xl bg-neutral-900 p-5 text-left text-white shadow-2xl ring-1 ring-white/10 transition-all duration-200 ease-out ${
-          align === "right" ? "right-0" : "left-0"
-        } ${
-          open
-            ? "pointer-events-auto opacity-100 translate-y-0 scale-100"
-            : "pointer-events-none opacity-0 -translate-y-1 scale-[0.98]"
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-[15px] font-medium text-white/60">Get in touch</span>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close"
-            className="text-white/50 transition-colors hover:text-white"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[13px] text-white/45">Email</p>
-            <p className="truncate text-[15px] font-semibold">{links.emailAddress}</p>
-          </div>
-          <button
-            type="button"
-            onClick={copyEmail}
-            aria-label={copied ? "Email copied" : "Copy email"}
-            className="shrink-0 rounded-lg p-2 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            {copied ? (
-              <Check className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-            ) : (
-              <Copy className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
-        <ContactSocials />
-      </div>
-    </div>
-  );
-}
-
-// Icon row for the "Get in touch" popover and sheet.
-function ContactSocials() {
-  const items = [
-    { href: links.linkedin, label: "LinkedIn", Icon: Linkedin },
-    { href: links.behance, label: "Behance", Icon: BehanceIcon },
-    { href: links.github, label: "GitHub", Icon: Github },
-  ];
-  return (
-    <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4">
-      {items.map(({ href, label, Icon }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={label}
-          title={label}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] text-white/75 outline-none transition-colors hover:bg-gradient-to-br hover:from-[#2563eb] hover:to-[#60a5fa] hover:text-white focus-visible:ring-2 focus-visible:ring-[#60a5fa]"
-        >
-          <Icon className="h-[18px] w-[18px]" />
-        </a>
-      ))}
-    </div>
-  );
-}
-
-function useTheme() {
-  const [dark, setDark] = useState(() => {
-    if (typeof document === "undefined") return false;
-    return document.documentElement.classList.contains("dark");
-  });
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch {
-      /* ignore */
-    }
-  }, [dark]);
-  // The new theme opens like a circle from the button, where the browser can do it.
-  const toggle = (button: HTMLElement) => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const doc = document as Document & {
-      startViewTransition?: (update: () => void) => { ready: Promise<void> };
-    };
-    if (still || !doc.startViewTransition) {
-      setDark((v) => !v);
-      return;
-    }
-    const r = button.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
-    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    doc
-      .startViewTransition(() => {
-        flushSync(() => setDark((v) => !v));
-      })
-      .ready.then(() => {
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-          {
-            duration: 700,
-            easing: "cubic-bezier(.4,0,.2,1)",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-      })
-      .catch(() => {
-        /* the switch still happened, only without the circle */
-      });
-  };
-  return { dark, toggle };
-}
-
-function ThemeToggle({ className }: { className: string }) {
-  const { dark, toggle } = useTheme();
-  return (
-    <button
-      type="button"
-      onClick={(e) => toggle(e.currentTarget)}
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className={className}
-    >
-      {dark ? (
-        <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
-      ) : (
-        <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
-      )}
-    </button>
-  );
-}
-
-// The header on every page. On the home page, Contact scrolls to its section.
-function Header({
-  page,
-  onHome,
-  onCases,
-  onWork,
-  onAbout,
-}: {
-  page: Route["page"];
-  onHome: () => void;
-  onCases: () => void;
-  onWork: () => void;
-  onAbout: () => void;
-}) {
-  const home = page === "home";
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  const homePath = pathForRoute({ page: "home" });
-  // Phones have no room for the word, so they show an envelope.
-  const contact = (
-    <>
-      <span>Contact</span>
-      <Mail aria-hidden="true" />
-    </>
-  );
-  return (
-    <header
-      className={`site-header ${home ? "is-home" : ""} ${page === "case" && scrolled ? "is-reading" : ""}`}
-    >
-      <div className="sh-in">
-        <div className="sh-left">
-          <a className="sh-me" href={homePath} onClick={inApp(onHome)} aria-label="Priti Jani, home">
-            <img src={assetUrl("home/avatar.webp")} width={44} height={44} alt="" />
-          </a>
-          <nav className="sh-menu" aria-label="Main">
-            <a
-              className="sh-wide"
-              href={homePath}
-              onClick={inApp(onHome)}
-              aria-current={home ? "page" : undefined}
-            >
-              Home
-            </a>
-            <a
-              href={pathForRoute({ page: "cases" })}
-              onClick={inApp(onCases)}
-              aria-current={page === "cases" ? "page" : page === "case" ? "true" : undefined}
-            >
-              Case studies
-            </a>
-            <a
-              href={pathForRoute({ page: "work", kind: "" })}
-              onClick={inApp(onWork)}
-              aria-current={page === "work" ? "page" : undefined}
-            >
-              Work
-            </a>
-            <a
-              href={pathForRoute({ page: "about" })}
-              onClick={inApp(onAbout)}
-              aria-current={page === "about" ? "page" : undefined}
-            >
-              About
-            </a>
-          </nav>
-        </div>
-        <ThemeToggle className="sh-pill sh-theme" />
-        <a className="sh-pill sh-wide" href={assetUrl(links.cv)} target="_blank" rel="noreferrer">
-          Resume
-        </a>
-        {home ? (
-          <a className="sh-pill sh-contact" href="#contact">
-            {contact}
-          </a>
-        ) : (
-          <ContactButton className="sh-pill sh-contact">{contact}</ContactButton>
-        )}
-      </div>
-    </header>
-  );
-}
 
 const GREETINGS = ["नमस्ते", "Hola", "Bonjour", "你好", "Hello"];
 
@@ -3718,36 +3431,6 @@ function FloatingAsk() {
   );
 }
 
-// Behance mark (SVG Repo) — drawn with currentColor so it follows the text colour.
-function BehanceIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 -0.5 25 25" fill="none" className={`${className ?? ""} scale-[1.3]`} aria-hidden="true">
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M5.5 12V6H8.5C10.1569 6 11.5 7.34315 11.5 9C11.5 10.6569 10.1569 12 8.5 12C10.1569 12 11.5 13.3431 11.5 15C11.5 16.6569 10.1569 18 8.5 18H5.5V12Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M19.5 15C19.5 13.3431 18.1569 12 16.5 12C14.8431 12 13.5 13.3431 13.5 15H19.5Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M5.5 11.25C5.08579 11.25 4.75 11.5858 4.75 12C4.75 12.4142 5.08579 12.75 5.5 12.75V11.25ZM8.5 12.75C8.91421 12.75 9.25 12.4142 9.25 12C9.25 11.5858 8.91421 11.25 8.5 11.25V12.75ZM14.25 15C14.25 14.5858 13.9142 14.25 13.5 14.25C13.0858 14.25 12.75 14.5858 12.75 15L14.25 15ZM15.4295 17.8024L15.1619 18.5031L15.4295 17.8024ZM19.295 17.5C19.5712 17.1913 19.5447 16.7172 19.236 16.441C18.9273 16.1648 18.4532 16.1913 18.177 16.5L19.295 17.5ZM18.5 10.75C18.9142 10.75 19.25 10.4142 19.25 10C19.25 9.58579 18.9142 9.25 18.5 9.25V10.75ZM14.5 9.25C14.0858 9.25 13.75 9.58579 13.75 10C13.75 10.4142 14.0858 10.75 14.5 10.75V9.25ZM5.5 12.75H8.5V11.25H5.5V12.75ZM12.75 15C12.75 16.5548 13.7095 17.9483 15.1619 18.5031L15.6971 17.1018C14.8257 16.7689 14.25 15.9328 14.25 15L12.75 15ZM15.1619 18.5031C16.6143 19.0578 18.2584 18.6588 19.295 17.5L18.177 16.5C17.5551 17.1953 16.5686 17.4347 15.6971 17.1018L15.1619 18.5031ZM18.5 9.25H14.5V10.75H18.5V9.25Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
 // The Design Race game, at the end of the About page.
 function RaceSection() {
   return (
@@ -4080,8 +3763,16 @@ export default function App() {
       <CursorDots />
       <SlowNetBanner />
       <div>
-        <Header
+        <SiteHeader
           page={page}
+          assetUrl={assetUrl}
+          cv={links.cv}
+          hrefs={{
+            home: pathForRoute({ page: "home" }),
+            cases: pathForRoute({ page: "cases" }),
+            work: pathForRoute({ page: "work", kind: "" }),
+            about: pathForRoute({ page: "about" }),
+          }}
           onHome={goHome}
           onCases={goCases}
           onWork={() => goWork("")}
