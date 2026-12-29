@@ -556,7 +556,7 @@
     padding: 0 4px;
   }
   .pj .pg-globe {
-    height: 480px;
+    height: clamp(320px, 100svh - 285px, 480px);
   }
   .pj .pg-label {
     left: 20px;
