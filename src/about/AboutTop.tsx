@@ -55,8 +55,13 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
               aria-label="Me by a stream in a snowy valley, turning to the camera"
             />
           </div>
-          <button type="button" className="ab-thing ab-camera" aria-label="Pause the film">
-            <img src={assetUrl("about/camera.webp")} width={369} height={445} alt="" draggable={false} />
+          <button type="button" className="ab-thing ab-chai" aria-label="Pause the film">
+            <svg viewBox="0 0 100 60" aria-hidden="true">
+              <path d="M34 58c-10-12 9-18 0-32s6-16 2-24" />
+              <path d="M53 58c-10-12 9-18 0-32s6-16 2-24" />
+              <path d="M71 58c-10-12 9-18 0-32s6-16 2-24" />
+            </svg>
+            <img src={assetUrl("about/chai.svg")} width={170} height={250} alt="" draggable={false} />
           </button>
           <figure className="ab-thing ab-books">
             <img
@@ -66,7 +71,10 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
               alt="My blue 12 week journal on a black wireframe sketchbook"
               draggable={false}
             />
-            <figcaption>sketch first, pixels later</figcaption>
+            <figcaption>
+              <span>sketch first, pixels later</span>
+              <span>clear goals, organised days</span>
+            </figcaption>
           </figure>
           <button
             type="button"

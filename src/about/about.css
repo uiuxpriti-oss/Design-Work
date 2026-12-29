@@ -80,23 +80,6 @@
   width: 100%;
   height: 100%;
 }
-/* The flash of the camera */
-.ab-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  opacity: 0;
-  pointer-events: none;
-}
-.ab-photo.is-flash::after {
-  animation: ab-flash 0.7s ease-out;
-}
-@keyframes ab-flash {
-  12% {
-    opacity: 0.95;
-  }
-}
 /* Things around the photo. They drift a little with the pointer and lift when you point at them. */
 .ab-thing {
   --far: 1;
@@ -108,24 +91,58 @@
     rotate 0.7s cubic-bezier(0.3, 1.4, 0.4, 1),
     scale 0.7s cubic-bezier(0.3, 1.4, 0.4, 1);
 }
-.ab-camera {
+.ab-chai {
   --far: 13;
-  --turn: 4deg;
-  right: -2%;
-  top: -3%;
-  width: 22%;
-  filter: drop-shadow(0 14px 16px rgba(12, 20, 50, 0.28));
+  --turn: 9deg;
+  right: 1%;
+  top: -1%;
+  width: 16%;
 }
-.ab-camera img {
+.ab-chai img {
   display: block;
   width: 100%;
   height: auto;
+  filter: drop-shadow(0 12px 14px rgba(12, 20, 50, 0.28));
+}
+/* Steam */
+.ab-chai svg {
+  position: absolute;
+  left: 0;
+  bottom: 88%;
+  width: 100%;
+  fill: none;
+  stroke: #b9c4d4;
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: blur(1.5px);
+}
+.ab-chai path {
+  stroke-dasharray: 34 80;
+  opacity: 0;
+  animation: ab-steam 3.6s linear infinite;
+}
+.ab-chai path:nth-child(2) {
+  animation-delay: -1.3s;
+}
+.ab-chai path:nth-child(3) {
+  animation-delay: -2.5s;
+}
+@keyframes ab-steam {
+  from {
+    stroke-dashoffset: 34;
+  }
+  45% {
+    opacity: 0.75;
+  }
+  to {
+    stroke-dashoffset: -62;
+  }
 }
 .ab-books {
   --far: 9;
   --turn: -5deg;
   left: -5%;
-  bottom: -2%;
+  bottom: -7%;
   width: 33%;
 }
 .ab-books img {
@@ -133,6 +150,9 @@
   width: 100%;
   height: auto;
   filter: drop-shadow(0 12px 14px rgba(12, 20, 50, 0.3));
+}
+.ab-books figcaption span {
+  display: block;
 }
 .ab-folder {
   --far: 17;
@@ -222,7 +242,7 @@
     translate: 0 -30%;
   }
 }
-.ab-camera:active {
+.ab-chai:active {
   scale: 0.97;
 }
 /* One line that changes. All seven sit in the same grid cell. */
@@ -369,10 +389,13 @@
     padding-top: 26px;
   }
   .ab-books {
-    left: -2%;
+    left: 0;
+    bottom: -14%;
     width: 36%;
   }
-  .ab-camera,
+  .ab-chai {
+    width: 18%;
+  }
   .ab-folder {
     width: 26%;
   }
@@ -407,6 +430,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ab-chai path {
+    animation: none;
+  }
   .ab-now li,
   .ab-thing,
   .ab-files *,

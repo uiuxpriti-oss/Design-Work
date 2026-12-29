@@ -1,14 +1,14 @@
-// The film on the About page plays in view. The camera takes a picture: the film stops there, and goes on with the next click.
+// The film on the About page plays in view. A click on the chai is a break: the film stops, and goes on with the next click.
 export function photo(sec, { one, on, off, still, clamp, loop }) {
   const box = one(".ab-photo", sec);
   const film = one("video", box);
-  const camera = one(".ab-camera", sec);
+  const chai = one(".ab-chai", sec);
   let held = still;
   let seen = false;
   const update = () => {
     if (seen && !held) film.play().catch(() => {});
     else film.pause();
-    camera.setAttribute("aria-label", held ? "Play the film" : "Pause the film");
+    chai.setAttribute("aria-label", held ? "Play the film" : "Pause the film");
   };
   update();
   const view = new IntersectionObserver((r) => {
@@ -17,13 +17,9 @@ export function photo(sec, { one, on, off, still, clamp, loop }) {
   });
   view.observe(box);
   off.push(() => view.disconnect());
-  on(camera, "click", () => {
+  on(chai, "click", () => {
     held = !held;
     update();
-    if (still || !held) return;
-    box.classList.remove("is-flash");
-    void box.offsetWidth;
-    box.classList.add("is-flash");
   });
   if (still || !matchMedia("(hover: hover)").matches) return;
   const to = { x: 0, y: 0 };
