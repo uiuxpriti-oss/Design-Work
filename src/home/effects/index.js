@@ -7,6 +7,7 @@ import { brands } from "./brands.js";
 import { footer } from "./footer.js";
 import { cases } from "./cases.js";
 import { playground } from "./playground.js";
+import { header } from "./header.js";
 
 // Runs `start` with a kit of helpers for `root`. Returns a function that stops everything it started.
 function run(root, start) {
@@ -81,9 +82,15 @@ export const startCasesEffects = (root) =>
     cases(sec, kit);
   });
 
-export const startPlaygroundEffects = (root) =>
+export const startPlaygroundEffects = (root, pieces, kind) =>
   run(root, (kit) => {
     const sec = kit.one(".pg");
     outlineOnTab(sec, kit);
-    playground(sec, kit);
+    playground(sec, kit, pieces, kind);
+  });
+
+export const startHeaderEffects = (root) =>
+  run(root, (kit) => {
+    outlineOnTab(root, kit);
+    header(root, kit);
   });

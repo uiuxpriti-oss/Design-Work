@@ -151,121 +151,218 @@ export const CASES: CaseCard[] = [
   },
 ];
 
-export type Kind = "web" | "art" | "motion";
+export type Kind = "art" | "motion";
 
 export interface Piece {
   kind: Kind;
   name: string;
+  /** What it is, in two or three words. */
   line: string;
-  /** Picture on the globe. For a video, its poster. */
+  /** One or two sentences, shown when the piece is open. */
+  about: string;
+  /** Short facts under the text, as [label, value]. */
+  facts?: [string, string][];
+  /** Picture on the board. For a video, its poster. */
   image: string;
   /** Width divided by height. */
   ratio: number;
-  /** Sharper picture for the large view. */
-  full?: string;
   /** Silent looping video. */
   video?: string;
   /** Vector animation for the large view. */
   lottie?: string;
-  /** Sits on pale blue instead of plain white. */
-  soft?: boolean;
+  /** Still picture for people who turn animations off. */
+  still?: string;
 }
 
-const web = (name: string, line: string, file: string, full: string, ratio: number): Piece => ({
-  kind: "web",
-  name,
-  line,
-  image: `pieces/page-${file}.webp`,
-  full: `projects/${full}.jpg`,
-  ratio,
-});
-const art = (name: string, line: string, file: string, ratio: number): Piece => ({
-  kind: "art",
-  name,
-  line,
-  image: `creatives/${file}.webp`,
-  ratio,
-});
-const loader = (name: string, file: string): Piece => ({
-  kind: "motion",
-  name,
-  line: "Micro interaction",
-  image: `motion/${file}.gif`,
-  lottie: `motion/${file}.json`,
-  ratio: 1,
-  soft: true,
-});
-
-/** Work page. Add a piece here and it joins the globe under its filter. */
+/** Work page. Add a piece here and it joins the board under its filter. */
 export const PIECES: Piece[] = [
-  web("Joulecube home", "Full website page", "joulecube-home", "joulecube-home-v2", 0.2263),
-  web("Brevio launch page", "Website page", "brevio-hero", "brevio-hero", 1.7483),
-  web("Joulecube about", "Full website page", "joulecube-about", "joulecube-about-v2", 0.3984),
-  web(
-    "Joulecube projects",
-    "Full website page",
-    "joulecube-projects",
-    "joulecube-projects-v2",
-    0.4114,
-  ),
-  web("Brevio features", "Website page", "brevio-features", "brevio-features", 0.9643),
-  web(
-    "Joulecube careers",
-    "Full website page",
-    "joulecube-careers",
-    "joulecube-careers-v2",
-    0.3038,
-  ),
-  web("Brevio first ideas", "Website exploration", "brevio-ideations", "brevio-ideations", 0.7364),
-  web("Joulecube energy system", "Full website page", "joulecube-ems", "joulecube-ems-v2", 0.3573),
-  art("Data Correl", "Brand identity", "data-correl-logo", 1.3333),
-  art("Correl App", "App icon", "correl-app", 1.2853),
-  art("Néant", "Logo design", "neant-monogram", 1),
-  art("Neant Agency", "Social carousel", "neant-agency", 1.6639),
-  art("App Banners", "Banner design", "app-marketing-banners", 0.505),
-  art("Grocery Banners", "Marketing design", "grocery-app-banners", 1.3333),
-  art("Career Crush", "Brand ideation", "career-crush-concept", 1.2005),
-  art("6G Connectivity", "Social carousel", "6g-connectivity", 1.3333),
-  art("App Dev Trends", "Social carousel", "app-dev-trends-2024", 1.443),
-  art("Shanti Academy", "Marketing campaign", "shanti-academy-campaign", 1.2346),
-  art("Software Development", "Social carousel", "software-dev-carousel", 1.2771),
-  art("MySaloonTime", "App marketing", "mysaloontime", 1.4144),
-  art("Open to Work", "Social carousel", "open-to-work-carousel", 1),
-  art("Portfolio Promo", "Personal branding", "open-to-work-poster", 1),
+  {
+    kind: "art",
+    name: "Data Correl",
+    line: "Brand identity",
+    about: "The D and C join into one mark. Shown on light, on dark, as an icon and on a sign.",
+    facts: [["Includes", "Logo, colours, signage"]],
+    image: "creatives/data-correl-logo.webp",
+    ratio: 1.3333,
+  },
   {
     kind: "motion",
-    name: "Ask Me: Mobile App",
+    name: "Ask Me: mobile app",
     line: "Product animation",
+    about: "A short film for the Ask Me app. Ask your data a question, get an answer.",
+    facts: [["Made for", "Lumenore"]],
     image: "motion/ask-me-promo.webp",
     video: "motion/ask-me-promo.mp4",
     ratio: 1.7778,
   },
   {
+    kind: "art",
+    name: "Néant",
+    line: "Logo design",
+    about: "A rounded N drawn as one ribbon, in white and purple on deep navy.",
+    image: "creatives/neant-monogram.webp",
+    ratio: 1,
+  },
+  {
+    kind: "art",
+    name: "App Dev Trends",
+    line: "Social carousel",
+    about: "One trend on each slide: foldables, chatbots, XR, 5G and security.",
+    facts: [["Topic", "Mobile app development, 2024"]],
+    image: "creatives/app-dev-trends-2024.webp",
+    ratio: 1.443,
+  },
+  {
     kind: "motion",
-    name: "Connecting Data",
+    name: "Loader: bars",
+    line: "Loading animation",
+    about: "Four bars that rise and fall while something loads.",
+    image: "motion/loader-bars.gif",
+    still: "motion/loader-bars.webp",
+    lottie: "motion/loader-bars.json",
+    ratio: 1,
+  },
+  {
+    kind: "art",
+    name: "Correl App",
+    line: "App icon",
+    about: "Connected dots make one simple mark that stays clear at home screen size.",
+    facts: [["Includes", "Wordmark, home screen"]],
+    image: "creatives/correl-app.webp",
+    ratio: 1.2853,
+  },
+  {
+    kind: "art",
+    name: "Grocery Banners",
+    line: "Marketing design",
+    about: "Offer banners for a grocery app. One product, one short line, one button.",
+    image: "creatives/grocery-app-banners.webp",
+    ratio: 1.3333,
+  },
+  {
+    kind: "motion",
+    name: "Connecting data",
     line: "Product animation",
+    about: "Files and databases flow into one place and become a chart.",
+    facts: [["Shows", "Many sources, one answer"]],
     image: "motion/data-connect-poster.webp",
     video: "motion/data-connect.mp4",
     ratio: 1,
-    soft: true,
+  },
+  {
+    kind: "art",
+    name: "6G Connectivity",
+    line: "Social carousel",
+    about: "Dark slides that explain the key benefits of 6G, one at a time.",
+    facts: [["Topic", "The future of connectivity"]],
+    image: "creatives/6g-connectivity.webp",
+    ratio: 1.3333,
+  },
+  {
+    kind: "art",
+    name: "Career Crush",
+    line: "Brand ideation",
+    about: "The idea behind the logo, sketched: progress, direction and continuity become one mark.",
+    facts: [["Includes", "Concept sketch"]],
+    image: "creatives/career-crush-concept.webp",
+    ratio: 1.2005,
   },
   {
     kind: "motion",
-    name: "AI Sparkle",
+    name: "AI sparkle",
     line: "Micro interaction",
+    about: "A small sign that AI is at work.",
+    facts: [["Style", "Blue gradient"]],
     image: "motion/ai-sparkle.webp",
     ratio: 1,
-    soft: true,
+  },
+  {
+    kind: "art",
+    name: "MySaloonTime",
+    line: "App marketing",
+    about: "Three panels for salon and spa owners: what the app does and how it helps.",
+    image: "creatives/mysaloontime.webp",
+    ratio: 1.4144,
+  },
+  {
+    kind: "art",
+    name: "App Banners",
+    line: "Banner design",
+    about: "Eight app banners shown on a dark and a light background.",
+    facts: [["Includes", "Fruit, meat, bakery, health, drinks"]],
+    image: "creatives/app-marketing-banners.webp",
+    ratio: 0.505,
+  },
+  {
+    kind: "art",
+    name: "Neant Agency",
+    line: "Social carousel",
+    about: "Slides that introduce the agency and its services in the Neant purple.",
+    image: "creatives/neant-agency.webp",
+    ratio: 1.6639,
   },
   {
     kind: "motion",
-    name: "Grid Wave",
-    line: "Micro interaction",
-    image: "motion/grid-wave.gif",
+    name: "Loader: dots",
+    line: "Loading animation",
+    about: "A grid of nine dots that light up in turn.",
+    image: "motion/loader-dots.gif",
+    still: "motion/loader-dots.webp",
+    lottie: "motion/loader-dots.json",
     ratio: 1,
-    soft: true,
   },
-  loader("Loader: Bars", "loader-bars"),
-  loader("Loader: Dots", "loader-dots"),
-  loader("Loader: Lines", "loader-lines"),
+  {
+    kind: "art",
+    name: "Shanti Academy",
+    line: "Marketing campaign",
+    about: "Course and free session posts for coding and digital marketing, in one shared look.",
+    image: "creatives/shanti-academy-campaign.webp",
+    ratio: 1.2346,
+  },
+  {
+    kind: "art",
+    name: "Portfolio Promo",
+    line: "Personal branding",
+    about: "A poster to say hello and show my portfolio.",
+    facts: [["Made for", "Myself"]],
+    image: "creatives/open-to-work-poster.webp",
+    ratio: 1,
+  },
+  {
+    kind: "motion",
+    name: "Grid wave",
+    line: "Micro interaction",
+    about: "Tiles that change shade in a wave.",
+    image: "motion/grid-wave.gif",
+    still: "motion/grid-wave.webp",
+    ratio: 1,
+  },
+  {
+    kind: "art",
+    name: "Software Development",
+    line: "Social carousel",
+    about: "Line drawings and purple shapes for posts about learning software development.",
+    facts: [["Topic", "Learning to code"]],
+    image: "creatives/software-dev-carousel.webp",
+    ratio: 1.2771,
+  },
+  {
+    kind: "art",
+    name: "Open to Work",
+    line: "Social carousel",
+    about: "A post for hiring managers, with my photo and what I do.",
+    facts: [["Made for", "Myself"]],
+    image: "creatives/open-to-work-carousel.webp",
+    ratio: 1,
+  },
+  {
+    kind: "motion",
+    name: "Loader: lines",
+    line: "Loading animation",
+    about: "Thin lines that move while something loads.",
+    image: "motion/loader-lines.gif",
+    still: "motion/loader-lines.webp",
+    lottie: "motion/loader-lines.json",
+    ratio: 1,
+  },
 ];
