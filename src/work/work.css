@@ -278,12 +278,12 @@
   background: var(--bg);
 }
 .pj .pg-tabs button {
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 32px;
+  padding: 0 13px;
   border: 0;
   border-radius: 999px;
   background: none;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--mute);
   white-space: nowrap;
@@ -546,8 +546,8 @@
   }
   .pj .pg-tabs button {
     flex: 1;
+    min-height: 36px;
     padding: 0 4px;
-    font-size: 14px;
   }
   .pj .pg-globe {
     height: 480px;
