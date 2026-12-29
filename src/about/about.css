@@ -94,9 +94,9 @@
 .ab-chai {
   --far: 13;
   --turn: 9deg;
-  right: 1%;
-  top: -1%;
-  width: 16%;
+  right: -2%;
+  top: 1%;
+  width: 20%;
 }
 .ab-chai img {
   display: block;
@@ -115,6 +115,15 @@
   stroke-width: 5;
   stroke-linecap: round;
   filter: blur(1.5px);
+}
+.ab-chai span {
+  position: absolute;
+  right: calc(100% + 0.9rem);
+  top: 4%;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: var(--mute);
+  rotate: -12deg;
 }
 .ab-chai path {
   stroke-dasharray: 34 80;
@@ -394,7 +403,7 @@
     width: 36%;
   }
   .ab-chai {
-    width: 18%;
+    width: 22%;
   }
   .ab-folder {
     width: 26%;

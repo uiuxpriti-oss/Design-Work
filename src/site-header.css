@@ -1,4 +1,4 @@
-/* The header on every page: logo, a small glass icon menu and the resume button. */
+/* The header on every page: logo, and a small glass icon menu. */
 .site-header {
   --sh-ink: #1c1917;
   --sh-glass: rgba(246, 247, 249, 0.78);
@@ -110,22 +110,12 @@
 .site-header[data-scrolled] .sh-logo svg {
   scale: 0.6;
 }
-.sh-resume {
-  position: absolute;
-  right: max(24px, 50vw - 696px);
-  top: 18px;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-size: 14.5px;
-  font-weight: 500;
-}
 .sh-wrap {
   --row: 40px;
   position: absolute;
   left: 50%;
   top: 18px;
-  width: 196px;
+  width: 232px;
   translate: -50% 0;
 }
 .sh-dock {
@@ -301,10 +291,8 @@
   }
   .sh-wrap {
     --row: 44px;
-    left: 16px;
     top: 16px;
-    width: 216px;
-    translate: 0 0;
+    width: 256px;
   }
   .sh-dock.is-open {
     --more: 101px;
@@ -316,24 +304,13 @@
   .sh-more :is(a, button) {
     min-height: 44px;
   }
-  .sh-resume {
-    right: 16px;
-    top: 16px;
-    height: 44px;
-    padding: 0 15px;
-  }
 }
 @media (max-width: 350px) {
   .sh-wrap {
-    left: 10px;
-    width: 196px;
+    width: 232px;
   }
   .sh-row :is(a, button) {
     width: 36px;
-  }
-  .sh-resume {
-    right: 10px;
-    padding: 0 12px;
   }
 }
 /* On a case study the floating Back button takes the place of the logo. */

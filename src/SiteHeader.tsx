@@ -48,6 +48,12 @@ const AboutIcon = () => (
     <path className="fill" d="M5 19.5c0-3.6 2.6-5 7-5s7 1.4 7 5z" />
   </Icon>
 );
+const ResumeIcon = () => (
+  <Icon>
+    <path d="M13.5 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10z" />
+    <path d="M13.5 3.5v5h5M9 13h6M9 16.5h4" />
+  </Icon>
+);
 
 interface SiteHeaderProps {
   page: Page;
@@ -61,7 +67,7 @@ interface SiteHeaderProps {
   onAbout: () => void;
 }
 
-/** The header on every page: name, icon menu and resume. */
+/** The header on every page: logo and icon menu. */
 export default function SiteHeader({
   page,
   assetUrl,
@@ -170,6 +176,18 @@ export default function SiteHeader({
                 </a>
               ))}
               <button
+                ref={resume}
+                type="button"
+                aria-label="Resume"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setOpen(false);
+                  setShowResume(true);
+                }}
+              >
+                <ResumeIcon />
+              </button>
+              <button
                 ref={more}
                 type="button"
                 aria-label="More"
@@ -209,15 +227,6 @@ export default function SiteHeader({
             <span />
           </div>
         </div>
-        <button
-          ref={resume}
-          type="button"
-          className="sh-resume sh-glass"
-          aria-haspopup="dialog"
-          onClick={() => setShowResume(true)}
-        >
-          Resume
-        </button>
       </header>
       <ResumePanel
         open={showResume}

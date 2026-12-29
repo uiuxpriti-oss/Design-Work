@@ -29,8 +29,9 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
             Hi, I’m <span className="ab-blue">Priti Jani.</span>
           </h1>
           <p className="ab-intro">
-            A product designer from Bhopal, India, with 4+ years in AI, data
-            and SaaS. Now at Lumenore, and I build the front end too.
+            I’m a product designer from Bhopal, India, with 4+ years in AI, data
+            and SaaS. At Lumenore, I turn complex analytics into simple flows,
+            from first research to final design, and I build the front end too.
           </p>
           <div className="ab-now">
             <span>Right now</span>
@@ -61,7 +62,8 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
               <path d="M53 58c-10-12 9-18 0-32s6-16 2-24" />
               <path d="M71 58c-10-12 9-18 0-32s6-16 2-24" />
             </svg>
-            <img src={assetUrl("about/chai.svg")} width={170} height={250} alt="" draggable={false} />
+            <img src={assetUrl("about/kulhad.svg")} width={210} height={240} alt="" draggable={false} />
+            <span>chai can fix my day</span>
           </button>
           <figure className="ab-thing ab-books">
             <img
@@ -72,8 +74,8 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
               draggable={false}
             />
             <figcaption>
-              <span>sketch first, pixels later</span>
-              <span>clear goals, organised days</span>
+              <span>sketch first</span>
+              <span>clear goals</span>
             </figcaption>
           </figure>
           <button
