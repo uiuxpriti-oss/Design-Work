@@ -128,8 +128,22 @@ export default function SiteHeader({
         className={`site-header is-${page}`}
         data-scrolled={scrolled || undefined}
       >
-        <a className="sh-name" href={hrefs.home} onClick={inApp(onHome)}>
-          Priti Jani
+        <a
+          className="sh-logo"
+          href={hrefs.home}
+          aria-label="Priti Jani, home"
+          onClick={inApp(onHome)}
+        >
+          <svg viewBox="8 6 76 90" fill="none" aria-hidden="true">
+            <path
+              d="M18 54H36A19 19 0 0 0 36 16H28A10 10 0 0 0 18 26V58A28 28 0 0 0 74 58V16"
+              stroke="currentColor"
+              strokeWidth="11"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="37" cy="35" r="6.5" fill="#FF9F43" />
+          </svg>
         </a>
         <div className="sh-wrap" ref={dock}>
           <div className={`sh-dock sh-glass ${open ? "is-open" : ""}`}>

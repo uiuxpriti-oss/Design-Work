@@ -1,4 +1,4 @@
-/* The header on every page: name, a small glass icon menu and the resume button. */
+/* The header on every page: logo, a small glass icon menu and the resume button. */
 .site-header {
   --sh-ink: #1c1917;
   --sh-page: #fff;
@@ -44,7 +44,7 @@
   --sh-glass: linear-gradient(135deg, rgba(30, 64, 190, 0.72), rgba(16, 34, 110, 0.66));
   --sh-shine: rgba(255, 255, 255, 0.4);
 }
-/* Only the board fades out softly behind the name. Every other page has nothing behind the header. */
+/* Only the board fades out softly behind the logo. Every other page has nothing behind the header. */
 .site-header.is-work::before {
   content: "";
   position: absolute;
@@ -83,18 +83,43 @@
 .sh-glass:hover::after {
   opacity: 1;
 }
-.sh-name {
+/* The logo. While the page scrolls it sits smaller on its own glass circle. */
+.sh-logo {
   position: absolute;
-  left: max(28px, 50vw - 692px);
+  left: max(24px, 50vw - 696px);
   top: 18px;
-  display: flex;
-  align-items: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
   height: 40px;
-  font: 500 18px/1 Manrope, "Inter Variable", Inter, sans-serif;
-  letter-spacing: -0.025em;
-  transition:
-    opacity 0.3s,
-    translate 0.3s;
+  border-radius: 50%;
+  transition: opacity 0.3s;
+}
+.sh-logo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sh-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow:
+    inset 0 1px 1px var(--sh-shine),
+    inset 0 0 0 1px var(--sh-edge),
+    0 18px 40px -22px rgba(8, 20, 70, 0.6);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sh-logo svg {
+  position: relative;
+  height: 38px;
+  transition: scale 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.site-header[data-scrolled] .sh-logo::before {
+  opacity: 1;
+}
+.site-header[data-scrolled] .sh-logo svg {
+  scale: 0.6;
 }
 .sh-resume {
   position: absolute;
@@ -282,7 +307,7 @@
   outline-offset: -5px;
 }
 @media (max-width: 760px) {
-  .sh-name {
+  .sh-logo {
     display: none;
   }
   .sh-wrap {
@@ -322,10 +347,9 @@
     padding: 0 12px;
   }
 }
-/* The name shows at the top of a page and steps aside while the page scrolls under it. */
-.site-header[data-scrolled]:not(.is-work) .sh-name {
+/* On a case study the floating Back button takes the place of the logo. */
+.site-header.is-case[data-scrolled] .sh-logo {
   opacity: 0;
-  translate: 0 -4px;
   pointer-events: none;
   visibility: hidden;
 }
@@ -336,7 +360,8 @@
   mix-blend-mode: normal;
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-header * {
+  .site-header *,
+  .sh-logo::before {
     transition: none;
   }
   .sh-row :is(a, button):hover {
