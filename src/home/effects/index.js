@@ -82,11 +82,11 @@ export const startCasesEffects = (root) =>
     cases(sec, kit);
   });
 
-export const startPlaygroundEffects = (root, pieces, kind) =>
+export const startPlaygroundEffects = (root, pieces) =>
   run(root, (kit) => {
     const sec = kit.one(".pg");
     outlineOnTab(sec, kit);
-    playground(sec, kit, pieces, kind);
+    playground(sec, kit, pieces);
   });
 
 export const startHeaderEffects = (root) =>
