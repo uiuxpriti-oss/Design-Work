@@ -308,8 +308,12 @@
     margin-right: 400px;
   }
 }
-/* Then the skills on the home page need smaller tags and more height */
+/* Then the Playground title has to be smaller, and the skills on the home page need smaller tags and
+   more height */
 @media (min-width: 1360px) and (max-width: 1660px) {
+  :root[data-ask] .pj .pg-intro h1 {
+    font-size: 2rem;
+  }
   :root[data-ask] .pj .wv.v-ring .wrp {
     height: 480px;
   }
@@ -369,10 +373,6 @@
     color: #fff;
     font-size: 14.5px;
     font-weight: 500;
-  }
-  /* Above the zoom and the filter of the Playground */
-  .ask-page:has(.is-work) ~ .ask-float {
-    bottom: 146px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
