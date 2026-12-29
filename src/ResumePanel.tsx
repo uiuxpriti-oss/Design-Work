@@ -13,21 +13,21 @@ const PAGES: {
       {
         href: "mailto:uiuxpriti@gmail.com",
         label: "Email uiuxpriti@gmail.com",
-        at: [40.3, 10.92, 11.55, 1.64],
+        at: [42.36, 11.2, 12.29, 1.75],
       },
-      { href: "https://uiuxpriti.com/", label: "uiuxpriti.com", at: [12.72, 12.52, 7.28, 1.64] },
+      { href: "https://uiuxpriti.com/", label: "uiuxpriti.com", at: [13.01, 12.89, 7.75, 1.75] },
       {
         href: "https://www.linkedin.com/in/priti-jani14",
         label: "LinkedIn",
-        at: [26.3, 12.52, 15.05, 1.64],
+        at: [27.46, 12.89, 16.02, 1.75],
       },
+      { href: "https://tabnet.io/", label: "tabnet.io", at: [34.54, 83.71, 5.33, 1.75] },
     ],
   },
   {
     image: "resume/page-2.webp",
     links: [
-      { href: "https://tabnet.io/", label: "tabnet.io", at: [32.4, 25.74, 5.25, 1.71] },
-      { href: "https://www.studycrux.in/", label: "studycrux.in", at: [32.47, 36.25, 7.18, 1.71] },
+      { href: "https://www.studycrux.in/", label: "studycrux.in", at: [34.62, 5.05, 7.26, 1.75] },
     ],
   },
 ];

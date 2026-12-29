@@ -3414,7 +3414,7 @@ function FloatingAsk() {
   const visible = show;
   return (
     <div
-      className={`fixed inset-x-0 bottom-6 z-40 flex items-center justify-center gap-3 px-6 transition-all duration-300 ease-out ${
+      className={`to-top fixed inset-x-0 bottom-6 z-40 flex items-center justify-center gap-3 px-6 transition-all duration-300 ease-out ${
         visible
           ? "opacity-100 translate-y-0"
           : "pointer-events-none opacity-0 translate-y-4"
