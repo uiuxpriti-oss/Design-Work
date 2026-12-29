@@ -254,43 +254,6 @@
 .ab-chai:active {
   scale: 0.97;
 }
-/* One line that changes. All seven sit in the same grid cell. */
-.ab-now {
-  display: flex;
-  gap: 10px;
-  margin-top: 22px;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-.ab-now span {
-  color: var(--mute);
-}
-.ab-now span {
-  flex: none;
-}
-.ab-now ul {
-  display: grid;
-}
-.ab-now li {
-  grid-area: 1 / 1;
-  font-weight: 500;
-  color: #1d47e3;
-  opacity: 0;
-  translate: 0 10px;
-  transition:
-    opacity 0.6s,
-    translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-:root.dark .ab-now li {
-  color: #93c5fd;
-}
-.ab-now li.is-on {
-  opacity: 1;
-  translate: 0 0;
-}
-.ab-now li.is-gone {
-  translate: 0 -10px;
-}
 /* So far, so good */
 .ab-jobs {
   max-width: 72rem;
@@ -442,7 +405,6 @@
   .ab-chai path {
     animation: none;
   }
-  .ab-now li,
   .ab-thing,
   .ab-files *,
   .ab-years i,

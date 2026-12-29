@@ -42,27 +42,3 @@ export function photo(sec, { one, on, off, still, clamp, loop }) {
     drift();
   });
 }
-
-// "Right now": the things I'm working on, one after the other.
-export function rightNow(box, { all, on, still, off }) {
-  const items = all("li", box);
-  let at = 0,
-    held = false;
-  const show = (i) => {
-    items.forEach((el, k) => {
-      el.classList.toggle("is-on", k === i);
-      el.classList.toggle("is-gone", k === at && k !== i);
-    });
-    at = i;
-  };
-  show(0);
-  if (still) return;
-  on(box, "pointerenter", () => {
-    held = true;
-  });
-  on(box, "pointerleave", () => {
-    held = false;
-  });
-  const id = setInterval(() => !held && show((at + 1) % items.length), 2800);
-  off.push(() => clearInterval(id));
-}

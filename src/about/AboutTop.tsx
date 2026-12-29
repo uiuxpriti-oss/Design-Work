@@ -3,16 +3,6 @@ import { startAboutEffects } from "../home/effects";
 import { FigmaLogo } from "../brands";
 import "./about.css";
 
-/** What is going on right now. They show one after the other. */
-const NOW = [
-  "Prototyping with AI more than I expected",
-  "Reading more books",
-  "Learning development to build what I design",
-  "Psychology",
-  "Service design",
-  "Trying to keep the promises I make to myself",
-];
-
 interface AboutTopProps {
   assetUrl: (path: string) => string;
 }
@@ -33,14 +23,6 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
             and SaaS. At Lumenore, I turn complex analytics into simple flows,
             from first research to final design, and I build the front end too.
           </p>
-          <div className="ab-now">
-            <span>Right now</span>
-            <ul>
-              {NOW.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </div>
         </div>
         <div className="ab-stage">
           <div className="ab-photo">
