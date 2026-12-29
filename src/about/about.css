@@ -53,6 +53,7 @@
   text-wrap: balance;
 }
 .ab-intro {
+  text-wrap: balance;
   max-width: 27em;
   margin-top: 20px;
   font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
