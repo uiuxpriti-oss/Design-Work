@@ -125,7 +125,8 @@ export default function SiteHeader({
     <>
       <header
         ref={root}
-        className={`site-header is-${page} ${page === "case" && scrolled ? "is-reading" : ""}`}
+        className={`site-header is-${page}`}
+        data-scrolled={scrolled || undefined}
       >
         <a className="sh-name" href={hrefs.home} onClick={inApp(onHome)}>
           Priti Jani

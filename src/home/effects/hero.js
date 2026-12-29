@@ -229,11 +229,11 @@ export function hero({ all, one, on, onTheme, isDark, later, loop, still, clamp,
     const nav = new IntersectionObserver(
       (r) => {
         document.documentElement.dataset.heroTop =
-          r[0].isIntersecting && r[0].intersectionRatio > 0.98 ? "1" : "";
+          r[0].isIntersecting ? "1" : "";
       },
-      { rootMargin: "-90px 0px 400px 0px", threshold: [0, 0.98, 1] },
+      { rootMargin: "-190px 0px 0px 0px" },
     );
-    nav.observe(one("h1", hero));
+    nav.observe(hero); // until its blue has moved past the header
     off.push(() => {
       nav.disconnect();
       delete document.documentElement.dataset.heroTop;
