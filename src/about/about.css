@@ -44,7 +44,7 @@
   padding: clamp(28px, 5svh, 56px) 24px clamp(72px, 8vw, 112px);
 }
 .ab-words .ab-blue {
-  display: block;
+  white-space: nowrap;
 }
 .ab-words {
   display: grid;

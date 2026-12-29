@@ -5,7 +5,6 @@ import "./about.css";
 
 /** What is going on right now. They show one after the other. */
 const NOW = [
-  "Shipping AI products at Lumenore",
   "Prototyping with AI more than I expected",
   "Reading more books",
   "Learning development to build what I design",
@@ -35,17 +34,17 @@ export function AboutTop({ assetUrl }: AboutTopProps) {
       <section className="ab-hero">
         <div className="ab-words">
           <h1>
-            I don’t wait to be told{" "}
-            <span className="ab-blue">a problem exists.</span>
+            Hi, I’m <span className="ab-blue">Priti Jani.</span>
           </h1>
           <p className="ab-intro">
-            I notice things nobody’s looking at, and then fix them: a broken
-            flow, an untouched branding item, or a team drowning in
-            spreadsheets.
+            I’m a product designer with 4+ years of experience in AI, data and
+            enterprise SaaS. I turn complex analytics into clear, simple
+            products, and I build the front end too.
           </p>
           <p className="ab-from">
-            Based in Bhopal, India. I studied computer applications at Vikram
-            University and design at ITEG, Sant Singaji Institute.
+            Currently designing Ask Me, the AI assistant at Lumenore. Based in
+            Bhopal, India. I studied computer applications at Vikram University
+            and design at ITEG, Sant Singaji Institute.
           </p>
           <p className="ab-open">Open to full-time and freelance</p>
           <div className="ab-now">
