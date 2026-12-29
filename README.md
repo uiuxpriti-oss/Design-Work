@@ -45,6 +45,16 @@ for i in 1 2; do convert /tmp/cv-$i.png -colorspace Gray -quality 86 public/resu
 If the number of pages or the links change, update `PAGES` in `src/ResumePanel.tsx`, and the date
 after `?v=` in `links.cv` in `src/data/content.ts`.
 
+## Ask Priti
+
+The chat in `src/ask/`. `facts.ts` is all it knows, taken from `src/data/content.ts` and the resume.
+`answers.ts` has ready answers, used when no AI is connected or the AI does not reply.
+
+The AI runs on a small Cloudflare Worker, `server/ask.ts`, set up in `wrangler.jsonc`. Cloudflare
+deploys it from `main` with `npx wrangler deploy`. It needs one secret, `ANTHROPIC_API_KEY`, set in the
+Cloudflare dashboard and never in this repository. The Worker's address goes in `SERVER` in
+`src/ask/ai.ts`.
+
 ## Project images
 
 Project cards render a gradient placeholder by default. To use the real

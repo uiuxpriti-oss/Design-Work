@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Spark } from "./ask/AskPriti";
 import { startHeaderEffects } from "./home/effects/index.js";
 import ContactCard from "./ContactCard";
 import { inApp } from "./inApp";
@@ -66,6 +67,9 @@ interface SiteHeaderProps {
   onCases: () => void;
   onWork: () => void;
   onAbout: () => void;
+  /** The Ask Priti chat. Its button hides while the chat is open. */
+  asking: boolean;
+  onAsk: () => void;
 }
 
 /** The header on every page: logo and icon menu. */
@@ -78,6 +82,8 @@ export default function SiteHeader({
   onCases,
   onWork,
   onAbout,
+  asking,
+  onAsk,
 }: SiteHeaderProps) {
   const root = useRef<HTMLElement>(null);
   const dock = useRef<HTMLDivElement>(null);
@@ -255,6 +261,16 @@ export default function SiteHeader({
             }}
           />
         </div>
+        <button
+          type="button"
+          className="sh-ask"
+          aria-haspopup="dialog"
+          hidden={asking}
+          onClick={onAsk}
+        >
+          <Spark />
+          Ask Priti
+        </button>
       </header>
       <ResumePanel
         open={showResume}
