@@ -3,7 +3,8 @@
   --bg: #fff;
   --ink: #1c1917;
   --mute: #6b6966;
-  --quiet: #767472;
+  --line: #e5e5e5;
+  --bar: #bfdbfe;
   --blue: linear-gradient(90deg, #172878, #1d47e3 45%, #3b82f6 75%, #93c5fd);
   font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   color: var(--ink);
@@ -13,10 +14,11 @@
   --bg: #0a0a0f;
   --ink: #f2f2f8;
   --mute: #9d9da9;
-  --quiet: #8f8f9b;
+  --line: #26262f;
+  --bar: #28437e;
   --blue: linear-gradient(90deg, #3b82f6, #60a5fa 50%, #bfdbfe);
 }
-.ab :is(h1, h2, li) {
+.ab :is(h1, h2, b) {
   font-family: Manrope, "Inter Variable", Inter, sans-serif;
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -33,10 +35,11 @@
 /* The hero starts behind the header. */
 .ab-hero {
   position: relative;
-  height: clamp(600px, 86svh, 760px);
+  height: clamp(660px, 94svh, 840px);
   margin-top: -76px;
   overflow: clip;
   isolation: isolate;
+  margin-bottom: clamp(56px, 6vw, 88px);
 }
 .ab-hero canvas {
   position: absolute;
@@ -51,7 +54,7 @@
   display: grid;
   gap: 14px;
   justify-items: center;
-  padding: clamp(132px, 20svh, 176px) 24px 0;
+  padding: clamp(116px, 15svh, 148px) 24px 0;
   text-align: center;
 }
 .ab h1 {
@@ -60,81 +63,192 @@
   line-height: 1.18;
   text-wrap: balance;
 }
-.ab-words p {
-  font: 500 clamp(1.15rem, 1.6vw, 1.4rem) / 1.5 Manrope, "Noto Sans Devanagari",
+.ab-hindi {
+  font: 500 clamp(1.125rem, 1.5vw, 1.3rem) / 1.5 Manrope, "Noto Sans Devanagari",
     "Kohinoor Devanagari", sans-serif;
 }
-.ab-now {
-  max-width: 72rem;
-  margin-inline: auto;
-  padding: clamp(48px, 6vw, 88px) 24px clamp(96px, 10vw, 144px);
-}
 .ab-intro {
-  max-width: 40rem;
-  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
-  line-height: 1.65;
+  max-width: 34rem;
+  margin-top: 4px;
+  font-size: clamp(1rem, 1.25vw, 1.0625rem);
+  line-height: 1.6;
+  text-wrap: balance;
   color: var(--mute);
 }
+/* One line that changes. All seven sit in the same grid cell. */
+.ab-now {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.ab-now span {
+  color: var(--mute);
+}
+.ab-now ul {
+  display: grid;
+  justify-items: center;
+}
+.ab-now li {
+  grid-area: 1 / 1;
+  font-weight: 500;
+  color: #1d47e3;
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.6s,
+    translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root.dark .ab-now li {
+  color: #93c5fd;
+}
+.ab-now li.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+.ab-now li.is-gone {
+  translate: 0 -10px;
+}
+/* So far, so good */
+.ab-jobs {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0 24px clamp(88px, 9vw, 136px);
+}
+.ab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-bottom: clamp(28px, 3vw, 44px);
+}
 .ab h2 {
-  margin-top: clamp(64px, 7vw, 104px);
   font-size: clamp(1.75rem, 2.9vw, 2.5rem);
   line-height: 1.2;
 }
-.ab-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 0;
-  margin-top: 24px;
-  font-size: clamp(1.1875rem, 1.75vw, 1.5rem);
-  line-height: 1.6;
+.ab-head p {
+  margin-top: 10px;
+  font-size: 1rem;
+  color: var(--mute);
 }
-.ab-list li {
+.ab-head button {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: border-color 0.25s;
+}
+.ab-head button:hover {
+  border-color: #3b82f6;
+}
+.ab-years {
   position: relative;
-  color: var(--quiet);
-  cursor: default;
-  transition: color 0.7s;
+  --names: 30%;
+  padding-top: 44px;
 }
-.ab-list li:not(:last-child) {
-  margin-right: 1.7em;
+.ab-axis {
+  position: absolute;
+  inset: 0 0 0 var(--names);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  font-size: 0.9375rem;
+  color: var(--mute);
+  pointer-events: none;
 }
-.ab-list li:not(:last-child)::after {
+.ab-axis span {
+  border-left: 1px solid var(--line);
+  padding-left: 8px;
+}
+.ab-years li:not(.ab-axis) {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--names) 1fr;
+  align-items: center;
+  min-height: 84px;
+  border-top: 1px solid var(--line);
+}
+.ab-years li:not(.ab-axis) > span {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--mute);
+}
+.ab-years b {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.ab-years i {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin-left: calc((var(--from) - 2021) / 6 * 100%);
+  width: calc((var(--to) - var(--from)) / 6 * 100%);
+  border-radius: 99px;
+  overflow: clip;
+  background: var(--bar);
+  transform-origin: 0 50%;
+  transition: scale 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait);
+}
+/* The blue of the job you point at. The current one keeps it otherwise. */
+.ab-years i::before {
   content: "";
   position: absolute;
-  left: calc(100% + 0.72em);
-  top: 50%;
-  width: 0.26em;
-  height: 0.26em;
-  margin-top: -0.1em;
-  border-radius: 50%;
-  background: #93c5fd;
-}
-.ab-list li.is-end::after {
+  inset: 0;
+  background: linear-gradient(90deg, #1e3a8a, #2563eb 55%, #3b82f6);
   opacity: 0;
+  transition: opacity 0.5s;
 }
-.ab-list li.is-on {
-  color: #1d47e3;
+.ab-years li.is-on i::before {
+  opacity: 1;
 }
-:root.dark .ab-list li.is-on {
-  color: #93c5fd;
+.ab-years.is-waiting i {
+  scale: 0 1;
 }
 @media (max-width: 760px) {
   .ab-hero {
-    height: clamp(540px, 78svh, 660px);
+    height: clamp(640px, 92svh, 740px);
   }
-  .ab-list {
-    display: grid;
-    gap: 10px;
-    line-height: 1.4;
+  .ab-years {
+    --names: 0%;
+    padding-top: 34px;
   }
-  .ab-list li:not(:last-child) {
-    margin-right: 0;
+  .ab-years li:not(.ab-axis) {
+    display: block;
+    padding: 14px 0 16px;
   }
-  .ab-list li::after {
-    display: none;
+  .ab-years li:not(.ab-axis) > span {
+    position: relative;
+    display: inline-block;
+    padding-right: 10px;
+    background: var(--bg);
+  }
+  .ab-years i {
+    height: 26px;
+    margin-top: 10px;
+  }
+  .ab-axis {
+    font-size: 0.8125rem;
+  }
+  .ab-axis span {
+    padding-left: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ab-list li {
+  .ab-now li,
+  .ab-years i,
+  .ab-years i::before {
     transition: none;
+  }
+}
+@media (max-width: 360px) {
+  .ab-hero {
+    height: 780px;
   }
 }

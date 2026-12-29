@@ -124,34 +124,26 @@ export function mountains(sec, { one, on, onTheme, loop, still, isDark, off }) {
   draw(0);
 }
 
-// "Right now": one thing after the other lights up. Pointing at one holds the light there.
-export function rightNow(list, { all, on, still, off }) {
-  const items = all("li", list);
+// "Right now": the things I'm working on, one after the other.
+export function rightNow(box, { all, on, still, off }) {
+  const items = all("li", box);
   let at = 0,
     held = false;
   const show = (i) => {
+    items.forEach((el, k) => {
+      el.classList.toggle("is-on", k === i);
+      el.classList.toggle("is-gone", k === at && k !== i);
+    });
     at = i;
-    items.forEach((el, k) => el.classList.toggle("is-on", k === i));
   };
-  items.forEach((el, i) => {
-    on(el, "pointerenter", () => {
-      held = true;
-      show(i);
-    });
-    on(el, "pointerleave", () => {
-      held = false;
-    });
-  });
-  // No dot after the last word of a line
-  const lines = new ResizeObserver(() =>
-    items.forEach((el, i) =>
-      el.classList.toggle("is-end", !!items[i + 1] && items[i + 1].offsetTop > el.offsetTop),
-    ),
-  );
-  lines.observe(list);
-  off.push(() => lines.disconnect());
   show(0);
   if (still) return;
-  const id = setInterval(() => !held && show((at + 1) % items.length), 2200);
+  on(box, "pointerenter", () => {
+    held = true;
+  });
+  on(box, "pointerleave", () => {
+    held = false;
+  });
+  const id = setInterval(() => !held && show((at + 1) % items.length), 2800);
   off.push(() => clearInterval(id));
 }

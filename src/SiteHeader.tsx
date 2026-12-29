@@ -88,6 +88,12 @@ export default function SiteHeader({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  // "Read my resume" on the About page opens the same panel.
+  useEffect(() => {
+    const onOpen = () => setShowResume(true);
+    window.addEventListener("site:resume", onOpen);
+    return () => window.removeEventListener("site:resume", onOpen);
+  }, []);
   // The menu closes on a click outside, on Escape and when the page changes.
   useEffect(() => setOpen(false), [page]);
   useEffect(() => {

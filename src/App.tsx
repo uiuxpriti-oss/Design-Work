@@ -1,4 +1,3 @@
-import RaceGame from "./RaceGame";
 import {
   useEffect,
   useMemo,
@@ -33,6 +32,7 @@ import PlaygroundPage from "./work/PlaygroundPage";
 import type { Kind } from "./work/data";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import { AboutJourney } from "./about/AboutJourney";
 import { AboutTop } from "./about/AboutTop";
 import {
   FigmaLogo,
@@ -2746,68 +2746,9 @@ const ABOUT_TRAITS = [
   { title: "Empathetic Listener", img: "listener", bg: "#dcd9ff", fg: "#3a2a8c", quip: "Yeah, I'm listening.", text: "I listen properly. People feel heard, and I find out what they really want, which is rarely the first thing they say." },
 ];
 
-type AboutJob = {
-  company: string;
-  role: string;
-  logo: string;
-  location: string;
-  dates: string;
-  s: number;
-  e: number;
-  desc: string;
-  roles?: { title: string; period: string }[];
-  highlight?: { label: string; text: string };
-  metrics?: { v: string; l: string }[];
-  bullets?: string[];
-};
 
-const ABOUT_JOBS: AboutJob[] = [
-  {
-    company: "Netlink Software Group", role: "Product Designer", logo: "logos/netlink.png",
-    location: "Bhopal, India", dates: "Jul 2024 – Present", s: 42, e: 70,
-    desc: "Promoted from Associate UI/UX Designer to Product Designer in 2026. Designing Lumenore, a BI & AI platform spanning conversational analytics, data management, dashboards, and enterprise workflows.",
-    roles: [{ title: "Product Designer", period: "2026 – Present" }, { title: "Associate UI/UX Designer", period: "Jul 2024 – 2026" }],
-    highlight: { label: "ASK ME", text: "Designed Lumenore Ask Me, a GenAI conversational analytics assistant (agentic RAG, MCP integrations): natural language querying, streaming answer states, uncertainty and error handling, and confirmation before users act on model output." },
-    metrics: [{ v: "↓50%", l: "task completion time" }, { v: "↓32%", l: "onboarding drop-off" }, { v: "5,000+", l: "active users" }, { v: "120+", l: "design system components" }, { v: "+40%", l: "component reuse" }, { v: "80+", l: "screens audited, WCAG 2.1 AA" }],
-    bullets: [
-      "Own end to end design across Ask Me, Data Magnet, dashboards, alerts, scheduler, and data management workflows, from discovery through design QA and release.",
-      "Run user testing sessions with enterprise customers, including moderated walkthroughs, task based scenarios, and post release follow ups.",
-      "Reduced task completion time by up to 50% by simplifying complex analytics workflows for nontechnical users.",
-      "Shipped 3 major features, reducing onboarding drop-off by 32% and support queries by 20%, reaching 5,000+ active users.",
-      "Built and governed a design system of 120+ components, variants, states, and tokens, increasing reuse by 40%.",
-      "Ran usability studies and WCAG 2.1 AA audits across 80+ screens; mobile first validation improved task completion by 25%.",
-      "Partner with product, engineering, QA, and business stakeholders to align design with OKRs, KPIs, and technical constraints.",
-    ],
-  },
-  {
-    company: "Shanti Infosoft LLP", role: "UI/UX Designer", logo: "logos/shanti.png",
-    location: "Indore, India", dates: "Jul 2023 – Jun 2024", s: 30, e: 42,
-    desc: "Owned product design across SaaS, B2C, healthcare, and audit products, from discovery through live release.",
-    metrics: [{ v: "6", l: "products shipped end to end" }, { v: "+35%", l: "task success (Maze)" }, { v: "↓30%", l: "dev clarification time" }, { v: "↓20%", l: "user errors" }],
-    bullets: [
-      "Shipped 6 end to end products across web, mobile, and tablet, covering research, flows, interaction design, prototyping, and developer handoff.",
-      "Validated mobile first healthcare and audit workflows through Maze studies, improving task success by 35%.",
-      "Created reusable Figma systems and clearer specs, cutting developer clarification time by 30% and reducing user errors by 20%.",
-    ],
-  },
-  {
-    company: "Incscale Technologies", role: "UI/UX & Graphic Designer", logo: "logos/incscale.png",
-    location: "Indore, India", dates: "Aug 2022 – Jun 2023", s: 19, e: 30,
-    desc: "Designed mobile first B2C applications, ecommerce journeys, landing pages, and responsive websites.",
-    metrics: [{ v: "↓15%", l: "bounce rate" }, { v: "↓25%", l: "design review cycles" }],
-    bullets: [
-      "Used Hotjar insights to reduce bounce rate by 15%; interactive prototypes cut design review cycles by 25%.",
-      "Created wireframes, user flows, and high fidelity prototypes for client validation and development handoff; supported AI assisted front end prototyping.",
-    ],
-  },
-  {
-    company: "Aashman Foundation", role: "Graphic Designer (Volunteer)", logo: "logos/aashman.png",
-    location: "Remote", dates: "2021 – 2022", s: 0, e: 24,
-    desc: "Designed campaign and social media creatives supporting outreach programs for underprivileged communities.",
-  },
-];
 
-const ABOUT_YEARS = ["2021", "2022", "2023", "2024", "2025", "2026"];
+
 
 
 
@@ -2929,94 +2870,6 @@ function AboutTraits() {
   );
 }
 
-function AboutJourney() {
-  const [sel, setSel] = useState(0);
-  return (
-    <section className="flex scroll-mt-24 flex-col gap-8 sm:gap-10">
-      <div className="flex flex-col gap-2.5">
-        <h2 className="text-[34px] font-bold italic tracking-[-0.04em] sm:text-[44px]">So Far, So Good</h2>
-        <span className="text-[15px] text-muted-foreground sm:text-[16px]">
-          4+ years experience in design · 3+ years working with startups
-        </span>
-      </div>
-
-      <ol className="flex flex-col gap-3 md:hidden">
-        {ABOUT_JOBS.map((j) => (
-          <li key={j.company} className="rounded-3xl border border-border p-4">
-            <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-xl border border-border bg-white p-1">
-                <img src={assetUrl(j.logo)} alt="" className="h-full w-full object-contain" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold leading-snug">{j.company}</p>
-                <p className="text-[13px] text-muted-foreground">{j.role}</p>
-                <p className="mt-1 text-[12px] text-muted-foreground/80">{j.dates}</p>
-              </div>
-            </div>
-            <div
-              className="relative mt-4 h-2 rounded-full bg-foreground/[0.06]"
-              aria-hidden="true"
-            >
-              <span
-                className="absolute inset-y-0 rounded-full bg-gradient-to-r from-[#3b6cf6] to-[#2346c7]"
-                style={{ left: `${(j.s / 72) * 100}%`, width: `${((j.e - j.s) / 72) * 100}%` }}
-              />
-            </div>
-            <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground/70" aria-hidden="true">
-              {ABOUT_YEARS.map((y) => (
-                <span key={y}>{y}</span>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="hidden flex-col overflow-x-auto rounded-3xl border border-border px-5 pb-3 pt-5 md:flex">
-        <div className="grid min-w-[620px] grid-cols-[minmax(200px,260px)_minmax(380px,1fr)] gap-4 px-1.5 pb-2.5">
-          <span />
-          <div className="grid grid-cols-6 text-[11px] font-medium text-muted-foreground/70">
-            {ABOUT_YEARS.map((y) => (
-              <span key={y} className="border-l border-border pl-1.5">{y}</span>
-            ))}
-          </div>
-        </div>
-        {ABOUT_JOBS.map((j, i) => (
-          <button
-            key={j.company}
-            type="button"
-            onClick={() => setSel(i)}
-            onMouseEnter={() => setSel(i)}
-            aria-pressed={i === sel}
-            className={`grid min-w-[620px] grid-cols-[minmax(200px,260px)_minmax(380px,1fr)] items-center gap-4 rounded-xl border-0 border-t border-border/60 px-1.5 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-foreground/25 ${
-              i === sel ? "bg-[#fafaff] dark:bg-white/[0.04]" : "bg-transparent"
-            }`}
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="grid h-9 w-9 flex-none place-items-center overflow-hidden rounded-[10px] border border-border bg-white p-1">
-                <img src={assetUrl(j.logo)} alt="" className="h-full w-full object-contain" />
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="text-[15px] font-semibold">{j.company}</span>
-                <span className="text-[13px] text-muted-foreground">{j.role}</span>
-              </span>
-            </div>
-            <div
-              className="relative h-8"
-              style={{ background: "repeating-linear-gradient(90deg, transparent 0, transparent calc(16.666% - 1px), hsl(var(--border) / 0.6) calc(16.666% - 1px), hsl(var(--border) / 0.6) 16.666%)" }}
-            >
-              <div
-                className={`absolute bottom-[5px] top-[5px] rounded-full transition-all duration-300 ${
-                  i === sel ? "bg-gradient-to-r from-[#3b6cf6] to-[#2346c7] shadow-[0_6px_16px_-6px_rgba(47,91,232,0.6)]" : "bg-[#dfe3ee] dark:bg-[#2a3042]"
-                }`}
-                style={{ left: `${(j.s / 72) * 100}%`, width: `${((j.e - j.s) / 72) * 100}%` }}
-              />
-            </div>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function AboutPage() {
   return (
@@ -3024,8 +2877,8 @@ function AboutPage() {
       <AboutTop />
       <div className="mx-auto max-w-[72rem] px-6">
         <AboutTraits />
-        <AboutJourney />
       </div>
+      <AboutJourney />
     </main>
   );
 }
@@ -3052,7 +2905,7 @@ function FloatingAsk() {
   const visible = show;
   return (
     <div
-      className={`fixed inset-x-0 bottom-6 z-40 flex items-center justify-center gap-3 px-6 transition-all duration-300 ease-out ${
+      className={`to-top fixed inset-x-0 bottom-6 z-40 flex items-center justify-center gap-3 px-6 transition-all duration-300 ease-out ${
         visible
           ? "opacity-100 translate-y-0"
           : "pointer-events-none opacity-0 translate-y-4"
@@ -3067,19 +2920,6 @@ function FloatingAsk() {
         <ArrowUp className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
-  );
-}
-
-// The Design Race game, at the end of the About page.
-function RaceSection() {
-  return (
-    <section
-      id="race"
-      aria-label="Design Race game"
-      className="footer-dark relative mt-24 scroll-mt-20 overflow-hidden bg-[#05060b] py-12 text-white sm:mt-32 sm:py-16"
-    >
-      <RaceGame />
-    </section>
   );
 }
 
@@ -3292,10 +3132,6 @@ export default function App() {
     if (window.location.pathname !== path)
       window.history.pushState(null, "", path);
   };
-  // After the next page change, scroll to this section (else top).
-  const scrollTarget = useRef<string | null>(
-    route0.page === "about" && window.location.hash === "#race" ? "race" : null,
-  );
   const goCases = () => {
     setPage("cases");
     pushRoute({ page: "cases" });
@@ -3321,15 +3157,6 @@ export default function App() {
     setPage("about");
     pushRoute({ page: "about" });
   };
-  const goRace = () => {
-    const game = document.getElementById("race");
-    if (game) {
-      game.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    scrollTarget.current = "race";
-    goAbout();
-  };
   const goHome = () => {
     if (page === "home") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3339,16 +3166,10 @@ export default function App() {
     }
   };
   useEffect(() => {
-    // On page change, jump to the target section (or top). Run after layout
+    // On page change, jump to the top. Run after layout
     // settles (double rAF) and bypass CSS smooth-scroll for an instant reset.
     const jump = () => {
       const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
-      const target = scrollTarget.current && document.getElementById(scrollTarget.current);
-      if (target) {
-        target.scrollIntoView({ behavior: "instant" as ScrollBehavior });
-        lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
-        return;
-      }
       lenis?.scrollTo(0, { immediate: true, force: true });
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     };
@@ -3359,10 +3180,7 @@ export default function App() {
       inner = requestAnimationFrame(jump);
     });
     // Second pass once the new page's images and fonts have settled the layout.
-    const late = window.setTimeout(() => {
-      jump();
-      scrollTarget.current = null;
-    }, 250);
+    const late = window.setTimeout(jump, 250);
     return () => {
       cancelAnimationFrame(outer);
       cancelAnimationFrame(inner);
@@ -3373,7 +3191,6 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       const r = routeFromPath();
-      scrollTarget.current = null;
       setPage(r.page);
       if (r.page === "work") setWorkKind(r.kind);
       if (r.page === "case") setCaseId(r.caseId);
@@ -3452,12 +3269,7 @@ export default function App() {
         ) : (
           <AboutPage />
         )}
-        {page === "about" && <RaceSection />}
-        <SiteFooter
-          links={links}
-          raceHref={pathForRoute({ page: "about" }) + "#race"}
-          onRace={goRace}
-        />
+        <SiteFooter links={links} />
       </div>
       {page !== "home" && <FloatingAsk />}
     </div>
