@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Spark } from "./ask/AskPriti";
 import { startHeaderEffects } from "./home/effects/index.js";
+import ContactCard from "./ContactCard";
 import { inApp } from "./inApp";
 import ResumePanel from "./ResumePanel";
 import { useTheme } from "./theme";
@@ -89,6 +90,7 @@ export default function SiteHeader({
   const more = useRef<HTMLButtonElement>(null);
   const resume = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [contact, setContact] = useState(false);
   const [showResume, setShowResume] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { dark, toggle } = useTheme();
@@ -106,16 +108,23 @@ export default function SiteHeader({
     window.addEventListener("site:resume", onOpen);
     return () => window.removeEventListener("site:resume", onOpen);
   }, []);
-  // The menu closes on a click outside, on Escape and when the page changes.
-  useEffect(() => setOpen(false), [page]);
+  // The menu and the contact card close on a click outside, on Escape and when the page changes.
   useEffect(() => {
-    if (!open) return;
+    setOpen(false);
+    setContact(false);
+  }, [page]);
+  useEffect(() => {
+    if (!open && !contact) return;
+    const close = () => {
+      setOpen(false);
+      setContact(false);
+    };
     const onDown = (e: PointerEvent) => {
-      if (!dock.current?.contains(e.target as Node)) setOpen(false);
+      if (!dock.current?.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setOpen(false);
+      close();
       more.current?.focus();
     };
     document.addEventListener("pointerdown", onDown);
@@ -124,7 +133,7 @@ export default function SiteHeader({
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, contact]);
 
   const menu = [
     { name: "Home", icon: <HomeIcon />, href: hrefs.home, go: onHome, on: page === "home" },
@@ -175,6 +184,7 @@ export default function SiteHeader({
                   aria-current={m.on ? (page === "case" ? "true" : "page") : undefined}
                   onClick={inApp(() => {
                     setOpen(false);
+                    setContact(false);
                     m.go();
                   })}
                 >
@@ -188,6 +198,7 @@ export default function SiteHeader({
                 aria-haspopup="dialog"
                 onClick={() => {
                   setOpen(false);
+                  setContact(false);
                   setShowResume(true);
                 }}
               >
@@ -198,7 +209,10 @@ export default function SiteHeader({
                 type="button"
                 aria-label="More"
                 aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
+                onClick={() => {
+                  setContact(false);
+                  setOpen((v) => !v);
+                }}
               >
                 <Icon>
                   <path className="up" d="m8 8.5 4-4 4 4" />
@@ -220,18 +234,32 @@ export default function SiteHeader({
                 </Icon>
                 {dark ? "Light mode" : "Dark mode"}
               </button>
-              <a href="#contact" onClick={() => setOpen(false)}>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setOpen(false);
+                  setContact(true);
+                }}
+              >
                 <Icon>
                   <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
                   <path d="M4.5 7.5 12 13l7.5-5.5" />
                 </Icon>
                 Contact
-              </a>
+              </button>
             </div>
           </div>
           <div className="sh-tip sh-glass" aria-hidden="true">
             <span />
           </div>
+          <ContactCard
+            open={contact}
+            onClose={() => {
+              setContact(false);
+              more.current?.focus({ preventScroll: true });
+            }}
+          />
         </div>
         <button
           type="button"

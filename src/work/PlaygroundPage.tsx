@@ -65,7 +65,7 @@ function PlaygroundPage({ kind: startKind, assetUrl }: PlaygroundPageProps) {
             {p.still && (
               <source srcSet={assetUrl(p.still)} media="(prefers-reduced-motion: reduce)" />
             )}
-            <img src={assetUrl(p.image)} alt="" draggable={false} />
+            <img src={assetUrl(p.image)} alt="" loading="lazy" decoding="async" draggable={false} />
           </picture>
         )}
       </span>
