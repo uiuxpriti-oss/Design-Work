@@ -34,13 +34,3 @@ export const ArrowRightIcon = () => (
     <path d="M5 12h14m-6-6 6 6-6 6" />
   </svg>
 );
-export const MinusIcon = () => (
-  <svg {...stroke}>
-    <path d="M6 12h12" />
-  </svg>
-);
-export const PlusIcon = () => (
-  <svg {...stroke}>
-    <path d="M6 12h12M12 6v12" />
-  </svg>
-);

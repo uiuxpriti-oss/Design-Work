@@ -162,10 +162,12 @@ export interface Piece {
   about: string;
   /** Short facts under the text, as [label, value]. */
   facts?: [string, string][];
-  /** Picture on the board. For a video, its poster. */
+  /** Picture on the page. For a video, its poster. */
   image: string;
   /** Width divided by height. */
   ratio: number;
+  /** Drawn on plain white: the tile takes the place of the white. */
+  onWhite?: boolean;
   /** Silent looping video. */
   video?: string;
   /** Vector animation for the large view. */
@@ -174,7 +176,7 @@ export interface Piece {
   still?: string;
 }
 
-/** Work page. Add a piece here and it joins the board under its filter. */
+/** Playground page. A new piece also needs a place in LAYOUTS below. */
 export const PIECES: Piece[] = [
   {
     kind: "art",
@@ -215,6 +217,7 @@ export const PIECES: Piece[] = [
   {
     kind: "motion",
     name: "Loader: bars",
+    onWhite: true,
     line: "Loading animation",
     about: "Four bars that rise and fall while something loads.",
     image: "motion/loader-bars.gif",
@@ -242,6 +245,7 @@ export const PIECES: Piece[] = [
   {
     kind: "motion",
     name: "Connecting data",
+    onWhite: true,
     line: "Product animation",
     about: "Files and databases flow into one place and become a chart.",
     facts: [["Shows", "Many sources, one answer"]],
@@ -270,6 +274,7 @@ export const PIECES: Piece[] = [
   {
     kind: "motion",
     name: "AI sparkle",
+    onWhite: true,
     line: "Micro interaction",
     about: "A small sign that AI is at work.",
     facts: [["Style", "Blue gradient"]],
@@ -304,6 +309,7 @@ export const PIECES: Piece[] = [
   {
     kind: "motion",
     name: "Loader: dots",
+    onWhite: true,
     line: "Loading animation",
     about: "A grid of nine dots that light up in turn.",
     image: "motion/loader-dots.gif",
@@ -331,6 +337,7 @@ export const PIECES: Piece[] = [
   {
     kind: "motion",
     name: "Grid wave",
+    onWhite: true,
     line: "Micro interaction",
     about: "Tiles that change shade in a wave.",
     image: "motion/grid-wave.gif",
@@ -358,6 +365,7 @@ export const PIECES: Piece[] = [
   {
     kind: "motion",
     name: "Loader: lines",
+    onWhite: true,
     line: "Loading animation",
     about: "Thin lines that move while something loads.",
     image: "motion/loader-lines.gif",
@@ -366,3 +374,42 @@ export const PIECES: Piece[] = [
     ratio: 1,
   },
 ];
+
+/** Row on the Playground page: two tiles, one wide tile, one tile with its text, or small squares. */
+export type Row = ["pair" | "wide" | "story" | "squares", ...string[]];
+
+/** Reading order for each filter. Every piece appears once. */
+export const LAYOUTS: Record<Kind | "", Row[]> = {
+  "": [
+    ["pair", "Connecting data", "Néant"],
+    ["wide", "MySaloonTime"],
+    ["story", "Ask Me: mobile app"],
+    ["story", "Data Correl"],
+    ["pair", "Correl App", "Career Crush"],
+    ["wide", "App Dev Trends"],
+    ["story", "Grocery Banners"],
+    ["pair", "Shanti Academy", "Software Development"],
+    ["story", "6G Connectivity"],
+    ["wide", "Neant Agency"],
+    ["pair", "App Banners", "Open to Work"],
+    ["squares", "Loader: bars", "AI sparkle", "Loader: dots", "Grid wave", "Loader: lines", "Portfolio Promo"],
+  ],
+  art: [
+    ["pair", "Néant", "Portfolio Promo"],
+    ["wide", "MySaloonTime"],
+    ["story", "Data Correl"],
+    ["pair", "Correl App", "Career Crush"],
+    ["wide", "App Dev Trends"],
+    ["story", "Grocery Banners"],
+    ["pair", "Shanti Academy", "Software Development"],
+    ["story", "6G Connectivity"],
+    ["wide", "Neant Agency"],
+    ["pair", "App Banners", "Open to Work"],
+  ],
+  motion: [
+    ["pair", "Connecting data", "AI sparkle"],
+    ["story", "Ask Me: mobile app"],
+    ["squares", "Loader: bars", "Loader: dots", "Loader: lines"],
+    ["wide", "Grid wave"],
+  ],
+};

@@ -1,7 +1,7 @@
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { startPlaygroundEffects } from "../home/effects/index.js";
-import { PIECES, type Kind } from "./data";
-import { ArrowLeftIcon, ArrowRightIcon, MinusIcon, PlusIcon } from "./icons";
+import { LAYOUTS, PIECES, type Kind, type Piece } from "./data";
+import { ArrowLeftIcon, ArrowRightIcon, OpenIcon } from "./icons";
 import "../home/home.css";
 import "./playground.css";
 
@@ -17,9 +17,10 @@ interface PlaygroundPageProps {
   assetUrl: (path: string) => string;
 }
 
-/** An open board of small pieces: drag, scroll or zoom, and open a piece to read about it. */
-function PlaygroundPage({ kind, assetUrl }: PlaygroundPageProps) {
+/** Title and filter on the left, large tiles on the right. A tile opens its piece with the details. */
+function PlaygroundPage({ kind: startKind, assetUrl }: PlaygroundPageProps) {
   const root = useRef<HTMLDivElement>(null);
+  const [kind, setKind] = useState(startKind);
   useEffect(() => {
     const url = (path?: string) => path && assetUrl(path);
     const pieces = PIECES.map((p) => ({
@@ -29,59 +30,91 @@ function PlaygroundPage({ kind, assetUrl }: PlaygroundPageProps) {
       lottie: url(p.lottie),
       still: url(p.still),
     }));
-    return startPlaygroundEffects(root.current!, pieces, kind);
-    // The page is made again for each filter address, so this runs once.
+    return startPlaygroundEffects(root.current!, pieces);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const pick = (next: Kind | "") => {
+    setKind(next);
+    // Back to the first tile when the list was scrolled.
+    const top = root.current!.getBoundingClientRect().top + window.scrollY - 76;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: "instant" });
+  };
+
+  const tile = (p: Piece) => (
+    <button
+      type="button"
+      className={`pg-tile ${p.onWhite ? "is-clear" : ""}`}
+      data-name={p.name}
+      aria-label={`${p.name}, ${p.line}. Open details`}
+    >
+      <span className="pg-pic" style={{ "--ratio": p.ratio } as CSSProperties}>
+        {p.video ? (
+          <video
+            src={assetUrl(p.video)}
+            poster={assetUrl(p.image)}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+        ) : (
+          <picture>
+            {p.still && (
+              <source srcSet={assetUrl(p.still)} media="(prefers-reduced-motion: reduce)" />
+            )}
+            <img src={assetUrl(p.image)} alt="" draggable={false} />
+          </picture>
+        )}
+      </span>
+      <em>{p.name}</em>
+    </button>
+  );
 
   return (
     <div className="pj" ref={root}>
       <main className="pg">
-        <h1 className="pg-title">Playground</h1>
-        {/* The board handles the wheel itself and hands it to the page at its edge. */}
-        <div className="pg-board" data-lenis-prevent>
-          <ul className="pg-pieces">
-            {PIECES.map((p) => (
-              <li key={p.name}>
-                <button type="button" aria-label={`${p.name}, ${p.line}. Open details`}>
-                  <span className="pg-pic">
-                    {p.video ? (
-                      <video
-                        src={assetUrl(p.video)}
-                        poster={assetUrl(p.image)}
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <img src={assetUrl(p.image)} alt="" draggable={false} />
-                    )}
-                  </span>
-                  <em>{p.name}</em>
+        <div className="in pg-page">
+          <div className="pg-intro">
+            <h1>Playground</h1>
+            <p>Graphics and motion, made between the big projects.</p>
+            <div className="pg-tabs" role="group" aria-label="Kind of work">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.label}
+                  type="button"
+                  aria-pressed={f.kind === kind}
+                  onClick={() => f.kind !== kind && pick(f.kind)}
+                >
+                  {f.label}
                 </button>
-              </li>
-            ))}
-          </ul>
-          <p className="pg-hint pg-glass" aria-hidden="true">
-            Drag or scroll to look around
-          </p>
-          <div className="pg-tabs pg-glass" role="group" aria-label="Kind of work">
-            {FILTERS.map((f) => (
-              <button key={f.label} type="button" data-kind={f.kind} aria-pressed={f.kind === kind}>
-                {f.label}
-              </button>
-            ))}
+              ))}
+            </div>
           </div>
-          <div className="pg-zoom pg-glass" role="group" aria-label="Zoom">
-            <button type="button" data-zoom="-1" aria-label="Zoom out">
-              <MinusIcon />
-            </button>
-            <button type="button" data-zoom="1" aria-label="Zoom in">
-              <PlusIcon />
-            </button>
+          <div className="pg-rows" key={kind}>
+            {LAYOUTS[kind].map(([shape, ...names]) => (
+              <div key={names[0]} className={`pg-row is-${shape}`}>
+                {names.map((name) => {
+                  const p = PIECES.find((x) => x.name === name)!;
+                  if (shape !== "story") return <div key={name}>{tile(p)}</div>;
+                  return (
+                    <article key={name}>
+                      {tile(p)}
+                      <div className="pg-story">
+                        <small>{p.line}</small>
+                        <h2>{p.name}</h2>
+                        <p>{p.about}</p>
+                        <button type="button" data-name={name} aria-label={`See details of ${name}`}>
+                          See details <OpenIcon />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
         {/* The effects fill this with the opened piece. */}
@@ -114,5 +147,5 @@ function PlaygroundPage({ kind, assetUrl }: PlaygroundPageProps) {
   );
 }
 
-// The effects own parts of this page's DOM, so it should not re-render when the app around it does.
+// The effects own the opened piece, so the page should not re-render when the app around it does.
 export default memo(PlaygroundPage, () => true);
