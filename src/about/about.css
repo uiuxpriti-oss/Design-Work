@@ -5,7 +5,6 @@
   --mute: #6b6966;
   --line: #e5e5e5;
   --bar: #bfdbfe;
-  --blue: linear-gradient(90deg, #172878, #1d47e3 45%, #3b82f6 75%, #93c5fd);
   font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -17,7 +16,6 @@
   --mute: #9d9da9;
   --line: #26262f;
   --bar: #28437e;
-  --blue: linear-gradient(90deg, #3b82f6, #60a5fa 50%, #bfdbfe);
 }
 .ab :is(h1, h2, b) {
   font-family: Manrope, "Inter Variable", Inter, sans-serif;
@@ -25,7 +23,7 @@
   letter-spacing: -0.025em;
 }
 .ab-blue {
-  background: var(--blue);
+  background: var(--type-blue);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -48,7 +46,7 @@
   justify-items: start;
 }
 .ab h1 {
-  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-size: var(--type-title);
   line-height: 1.16;
   text-wrap: balance;
 }
@@ -56,8 +54,9 @@
   text-wrap: balance;
   max-width: 27em;
   margin-top: 20px;
-  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  font-size: var(--type-text);
   line-height: 1.5;
+  color: var(--mute);
 }
 .ab-stage {
   position: relative;
@@ -269,12 +268,12 @@
   padding-bottom: clamp(28px, 3vw, 44px);
 }
 .ab h2 {
-  font-size: clamp(1.75rem, 2.9vw, 2.5rem);
-  line-height: 1.2;
+  font-size: var(--type-head);
+  line-height: 1.16;
 }
 .ab-head p {
   margin-top: 10px;
-  font-size: 1rem;
+  font-size: var(--type-text);
   color: var(--mute);
 }
 .ab-head button {

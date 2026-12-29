@@ -262,7 +262,7 @@ function ColourCards({ items }: { items: { title: string; text: string }[] }) {
             </span>
             <ProcessArt kind={t.art} />
             <div className="relative z-10 mt-10">
-              <p className={`text-[22px] font-semibold leading-tight tracking-tight ${t.title}`}>{s.title}</p>
+              <p className={`type-sub ${t.title}`}>{s.title}</p>
               <p className={`mt-3 text-[14.5px] leading-[1.6] ${t.text}`}>{s.text}</p>
             </div>
           </li>
@@ -326,7 +326,7 @@ function ProcessTimeline({ steps, bars }: { steps: { step: string; text: string 
             <span className="h-full w-2/3 bg-[#3b6cf6]" />
             <span className="h-full w-1/3 bg-foreground" />
           </span>
-          <h2 className="text-xl font-medium tracking-tight text-muted-foreground sm:text-2xl">Design Process</h2>
+          <h2 className="type-sub">Design Process</h2>
         </div>
         <span className="rounded-full bg-[#dbe7ff] px-3.5 py-1.5 text-[12px] font-medium text-[#1e3a8a] dark:bg-blue-300/15 dark:text-blue-200">
           Timeline
@@ -349,7 +349,7 @@ function ProcessTimeline({ steps, bars }: { steps: { step: string; text: string 
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <p className="mt-5 text-[22px] font-semibold tracking-tight text-foreground">{s.step}</p>
+              <p className="type-sub mt-5 text-foreground">{s.step}</p>
               <p
                 className={`mt-4 text-[14.5px] leading-[1.65] transition-colors duration-500 ${
                   on ? "text-foreground" : "text-muted-foreground/60"
@@ -417,7 +417,7 @@ function CaseSection({
         </p>
       )}
       {title && (
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h2 className="type-head mt-2">
           {title}
         </h2>
       )}
@@ -706,9 +706,9 @@ function OutcomeShowcase({
           <span className="h-full w-2/3 bg-[#3b6cf6]" />
           <span className="h-full w-1/3 bg-foreground" />
         </span>
-        <h3 className="text-xl font-medium tracking-tight text-muted-foreground sm:text-2xl">{heading}</h3>
+        <h3 className="type-sub">{heading}</h3>
       </div>
-      {text && <p className="mt-8 max-w-2xl text-[15px] leading-[1.7] text-foreground">{renderRich(text)}</p>}
+      {text && <p className="type-lead mt-8 max-w-2xl">{renderRich(text)}</p>}
       {cards.length === 4 && !text ? (
         <BentoStats stats={cards} run={seen} />
       ) : (
@@ -725,10 +725,10 @@ function OutcomeShowcase({
           <div className="sm:col-start-2">
             <RingCard stat={ringStat} run={seen} />
           </div>
-          {note && <p className="self-center text-[15px] leading-[1.7] text-foreground/70 sm:col-start-3">{renderRich(note)}</p>}
+          {note && <p className="self-center type-lead sm:col-start-3">{renderRich(note)}</p>}
         </div>
       )}
-      {(!ringStat || (cards.length === 4 && !text)) && note && <p className="mt-6 max-w-xl text-[15px] leading-[1.7] text-foreground/70">{renderRich(note)}</p>}
+      {(!ringStat || (cards.length === 4 && !text)) && note && <p className="mt-6 max-w-xl type-lead">{renderRich(note)}</p>}
     </div>
   );
 }
@@ -1061,7 +1061,7 @@ function DecisionExplorer({ cards }: { cards: { heading: string; short?: string;
       </ul>
       <div key={active} className="rounded-[24px] bg-[#f4f6fb] p-7 dark:bg-white/[0.05] sm:p-8" style={{ animation: "aboutRise .4s cubic-bezier(.2,.7,.2,1) both" }}>
         {cur.tag && <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#2346c7] dark:text-blue-300">{cur.tag}</span>}
-        <p className="mt-3 text-[22px] font-semibold leading-snug tracking-tight text-foreground">{cur.heading}</p>
+        <p className="type-sub mt-3 text-foreground">{cur.heading}</p>
         <p className="mt-3 text-[16px] leading-[1.6] text-foreground/70">{cur.short}</p>
       </div>
     </div>
@@ -1858,8 +1858,8 @@ function StudySectionBlock({
   if (block.id === "ab-testing" && block.stats && block.stats.length === 4) {
     return (
       <section id={`cs-${block.id}`} className="mt-14 scroll-mt-24 border-t border-border pt-10">
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{block.title}</h2>
-        {block.lead && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-foreground/85">{renderRich(block.lead)}</p>}
+        <h2 className="type-head">{block.title}</h2>
+        {block.lead && <p className="type-lead mt-4 max-w-2xl">{renderRich(block.lead)}</p>}
         {block.image && (
           <div className="mt-8">
             <StudyMedia value={block.image} alt={block.title} onZoom={onZoom} />
@@ -1894,21 +1894,21 @@ function StudySectionBlock({
                 className={
                   block.title
                     ? "mb-3 text-[15px] font-medium text-blue-900/50 dark:text-blue-300/70"
-                    : "mx-auto mb-3 max-w-2xl text-center text-[20px] font-semibold tracking-tight text-foreground sm:text-[22px]"
+                    : "mx-auto type-sub mb-3 max-w-2xl text-center text-foreground"
                 }
               >
                 {block.eyebrow}
               </p>
             )}
             {block.lead && (
-              <p className={`text-[15px] leading-relaxed text-foreground/85 ${block.title ? "max-w-2xl" : "mx-auto max-w-xl text-center"}`}>
+              <p className={`type-lead ${block.title ? "max-w-2xl" : "mx-auto max-w-xl text-center"}`}>
                 {renderRich(block.lead)}
               </p>
             )}
             {block.body?.map((p, i) => (
               <p
                 key={i}
-                className="mt-4 max-w-2xl text-[15px] leading-relaxed text-foreground/85"
+                className="mt-4 max-w-2xl type-lead"
               >
                 {renderRich(p)}
               </p>
@@ -2007,13 +2007,13 @@ function StudySectionBlock({
   return (
     <CaseSection id={`cs-${block.id}`} eyebrow={block.eyebrow ?? ""} title={block.title}>
       {block.lead && (
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {renderRich(block.lead)}
         </p>
       )}
       {!block.cards &&
         block.body?.map((p, i) => (
-          <p key={i} className="mt-4 max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+          <p key={i} className="mt-4 max-w-2xl type-lead">
             {renderRich(p)}
           </p>
         ))}
@@ -2069,7 +2069,7 @@ function StudySectionBlock({
       )}
       {block.cards &&
         block.body?.map((p, i) => (
-          <p key={i} className="mt-6 max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+          <p key={i} className="mt-6 max-w-2xl type-lead">
             {renderRich(p)}
           </p>
         ))}
@@ -2274,11 +2274,11 @@ function PasswordGate({
             <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full border border-border text-foreground">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h1 className="mt-6 text-4xl font-light leading-[1.1] tracking-tight sm:text-5xl">
+            <h1 className="type-title mt-6 text-balance">
               This case study is{" "}
-              <span className="font-semibold italic">password protected.</span>
+              <span className="type-blue">password protected.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-lg text-[15px] leading-[1.8] text-foreground/70">
+            <p className="type-lead mx-auto mt-6 max-w-lg text-balance">
               Client work, kept private. Enter the password, or email{" "}
               <a
                 href={`${links.email}?subject=${encodeURIComponent(`Password for ${title}`)}`}
@@ -2382,10 +2382,10 @@ function CaseStudyPage({
       </button>
 
       <header className="mt-8">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
+        <h1 className="type-title">
           {project.title}
         </h1>
-        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-foreground/85">
+        <p className="type-lead mt-4 max-w-2xl">
           {cs.summary}
         </p>
         {cs.productLink && (
@@ -2431,11 +2431,11 @@ function CaseStudyPage({
           <div className="mt-6">
             {cs.intro.map((para, i) =>
               i === 0 ? (
-                <p key={i} className="text-[clamp(22px,2.5vw,30px)] font-medium leading-[1.3] tracking-[-0.02em] text-foreground">
+                <p key={i} className="type-sub text-foreground">
                   {renderRich(para)}
                 </p>
               ) : (
-                <p key={i} className="mt-6 max-w-xl border-l-2 border-[#2563eb]/30 pl-5 text-[16px] leading-[1.7] text-foreground/70">
+                <p key={i} className="mt-6 max-w-xl border-l-2 border-[#2563eb]/30 pl-5 type-lead">
                   {renderRich(para)}
                 </p>
               ),
@@ -2459,7 +2459,7 @@ function CaseStudyPage({
 
       {!cs.sections && (
       <CaseSection id="cs-problem" eyebrow="The problem" title="The challenge">
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {cs.problem.text}
         </p>
         <ul className="mt-6 space-y-3">
@@ -2490,7 +2490,7 @@ function CaseStudyPage({
       {!cs.board && !cs.sections && (
       <>
       <CaseSection id="cs-research" eyebrow="Research" title="What I learned">
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {cs.research.text}
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -2514,7 +2514,7 @@ function CaseStudyPage({
       {cs.beforeAfter && (
         <CaseSection id="cs-beforeafter" eyebrow="Before → After" title="What changed">
           {cs.beforeAfter.text && (
-            <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+            <p className="max-w-2xl type-lead">
               {cs.beforeAfter.text}
             </p>
           )}
@@ -2551,7 +2551,7 @@ function CaseStudyPage({
       )}
 
       <CaseSection id="cs-solution" eyebrow="Solution" title="The solution">
-        <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+        <p className="max-w-2xl type-lead">
           {cs.solution.text}
         </p>
         <div className="mt-8">
@@ -2584,7 +2584,7 @@ function CaseStudyPage({
       {cs.scrollDemo && !cs.sections && (
         <CaseSection id="cs-site" eyebrow="Website" title={cs.scrollDemo.title ?? "The website"}>
           {cs.scrollDemo.text && (
-            <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">{cs.scrollDemo.text}</p>
+            <p className="max-w-2xl type-lead">{cs.scrollDemo.text}</p>
           )}
           <LaptopScroll demo={cs.scrollDemo} />
         </CaseSection>
@@ -2619,7 +2619,7 @@ function CaseStudyPage({
           title={cs.gallery.title ?? "The flow"}
         >
           {cs.gallery.text && (
-            <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+            <p className="max-w-2xl type-lead">
               {cs.gallery.text}
             </p>
           )}
@@ -2654,7 +2654,7 @@ function CaseStudyPage({
 
       {cs.board && !cs.sections && (
         <CaseSection id="cs-board" eyebrow="Case study" title="The full design">
-          <p className="max-w-2xl text-[15px] leading-relaxed text-foreground/85">
+          <p className="max-w-2xl type-lead">
             Every section from the original case study: research, personas, flows,
             the design system, and final screens. Tap any section to view it full size.
           </p>
@@ -2733,9 +2733,6 @@ function CaseStudyPage({
 }
 
 
-const ABOUT_GRAD =
-  "bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#60a5fa] bg-clip-text text-transparent";
-
 
 const ABOUT_TRAITS = [
   { title: "Problem Solver", img: "problem", bg: "#cfdcff", fg: "#1f3a9e", quip: "Found it. Fixed it.", text: "Before I call something a problem, I check whether it really is one. When it is, I don't stop at the first fix that works." },
@@ -2773,8 +2770,8 @@ function AboutTraitCard({ t, i }: { t: (typeof ABOUT_TRAITS)[number]; i: number 
         style={{ ["--r" as string]: `${ABOUT_TILT[k]}deg`, background: `linear-gradient(105deg, ${t.bg} 0%, ${t.bg} 55%, #f4f7ff 115%)` }}
       >
         <div className="relative flex h-full flex-col gap-3.5 overflow-hidden rounded-[22px] border-[1.5px] border-dashed border-white/90 px-[22px] pt-[26px]">
-          <span className="text-[25px] font-bold tracking-[-0.025em]" style={{ color: t.fg }}>{t.title}</span>
-          <p className="text-pretty text-[15px] leading-[1.6] text-[#2a2a35]">{t.text}</p>
+          <span className="type-sub" style={{ color: t.fg }}>{t.title}</span>
+          <p className="text-pretty text-[16px] leading-[1.5] text-[#2a2a35]">{t.text}</p>
           <div className="relative mx-auto mt-auto h-[220px] w-[230px]">
             <div className="absolute inset-0 rounded-t-full bg-white/45" />
             <div className="absolute inset-x-[26px] bottom-0 top-7 overflow-hidden rounded-t-full bg-white">
@@ -2835,8 +2832,8 @@ function AboutTraits() {
 
   return (
     <section className="flex flex-col gap-6 pb-24 sm:gap-8 sm:pb-32">
-      <h2 className="text-[30px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[44px]">
-        How I am as <span className={ABOUT_GRAD}>a Designer</span>
+      <h2 className="type-head">
+        How I am as <span className="type-blue">a Designer</span>
       </h2>
       <div
         ref={ref}
