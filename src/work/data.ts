@@ -19,11 +19,11 @@ export const CASES: CaseCard[] = [
     name: "Joulecube",
     line: "A clear website for a battery storage company.",
     tags: ["Energy", "Website", "Visual design"],
-    cover: "work/cover-joulecube.webp",
+    cover: "pieces/cover-joulecube.webp",
     width: 1600,
     height: 1300,
     tone: "206, 219, 233",
-    screens: ["work/screen-joulecube-1.webp", "work/screen-joulecube-2.webp"],
+    screens: ["pieces/screen-joulecube-1.webp", "pieces/screen-joulecube-2.webp"],
   },
   {
     id: "project-avoda",
@@ -34,7 +34,7 @@ export const CASES: CaseCard[] = [
     width: 1600,
     height: 1200,
     tone: "215, 224, 217",
-    screens: ["work/screen-avoda-1.webp", "work/screen-avoda-2.webp"],
+    screens: ["pieces/screen-avoda-1.webp", "pieces/screen-avoda-2.webp"],
   },
   {
     id: "project-brevio",
@@ -45,7 +45,7 @@ export const CASES: CaseCard[] = [
     width: 1920,
     height: 1200,
     tone: "205, 197, 241",
-    screens: ["work/screen-brevio-1.webp", "work/screen-brevio-2.webp"],
+    screens: ["pieces/screen-brevio-1.webp", "pieces/screen-brevio-2.webp"],
   },
   {
     id: "project-ask-me",
@@ -66,7 +66,7 @@ export const CASES: CaseCard[] = [
     width: 1400,
     height: 912,
     tone: "213, 230, 209",
-    screens: ["work/screen-punjab-1.webp", "work/screen-punjab-2.webp"],
+    screens: ["pieces/screen-punjab-1.webp", "pieces/screen-punjab-2.webp"],
   },
   {
     id: "project-studycrux",
@@ -87,7 +87,7 @@ export const CASES: CaseCard[] = [
     width: 1400,
     height: 841,
     tone: "232, 221, 206",
-    screens: ["work/screen-academic-1.webp", "work/screen-academic-2.webp"],
+    screens: ["pieces/screen-academic-1.webp", "pieces/screen-academic-2.webp"],
   },
   {
     id: "project-baladi-express",
@@ -175,7 +175,7 @@ const web = (name: string, line: string, file: string, full: string, ratio: numb
   kind: "web",
   name,
   line,
-  image: `work/page-${file}.webp`,
+  image: `pieces/page-${file}.webp`,
   full: `projects/${full}.jpg`,
   ratio,
 });
