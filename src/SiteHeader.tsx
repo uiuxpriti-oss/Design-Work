@@ -117,7 +117,7 @@ export default function SiteHeader({
       go: onCases,
       on: page === "cases" || page === "case",
     },
-    { name: "Work", icon: <WorkIcon />, href: hrefs.work, go: onWork, on: page === "work" },
+    { name: "Playground", icon: <WorkIcon />, href: hrefs.work, go: onWork, on: page === "work" },
     { name: "About", icon: <AboutIcon />, href: hrefs.about, go: onAbout, on: page === "about" },
   ];
 
